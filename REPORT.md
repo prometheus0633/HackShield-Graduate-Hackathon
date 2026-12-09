@@ -105,7 +105,8 @@ unauthorised dataset is committed.
 | Image analysis | Custom SVG geometry analyzer | Measures the illustration instead of recognising its name |
 | Clause retrieval | IDF-weighted lexical overlap + per-clause predicates | The score ranks and explains; predicates decide |
 | Fraud scoring | 7 weighted rules combined by noisy-OR | Bounded in [0,1] by construction, explainable per signal |
-| Tests | JUnit 5, AssertJ, MockMvc — 45 tests | |
+| Portal | React 18, TypeScript, Vite; no UI library | Every decision is shown with its citations, one click from the evidence; served by the same jar |
+| Tests | JUnit 5, AssertJ, MockMvc — 48 tests | |
 | LLM | Optional, OpenAI-compatible, letter rewriting only | Keeps control flow in code |
 
 ### Image analysis
@@ -154,7 +155,8 @@ implementation and left the kit's specification files untouched.
 
 | Added | Content |
 | --- | --- |
-| `backend/` | 79 Java source files, 8 test classes, 45 tests |
+| `backend/` | 80 Java source files, 9 test classes, 48 tests |
+| `frontend/` | React + TypeScript claims portal, built into the backend jar |
 | `README.md` | Install, run, architecture, API, vision-model integration |
 | `REPORT.md` | This report |
 | `results/` | Generated decisions, evidence stores, letters, evaluation report |
@@ -179,7 +181,7 @@ as bare path strings (`claims.json`) or as objects (`claim.json`), so neither sa
 ## 7. Test cases and experimental protocol
 
 ```bash
-cd backend && mvn test                                     # 45 tests
+cd backend && mvn test                                     # 48 tests
 cd backend && mvn spring-boot:run                          # then:
 curl -X POST "http://localhost:8080/api/evaluation/run?write_artefacts=true"
 ```

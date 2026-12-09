@@ -1,5 +1,11 @@
 package com.hackshield.vericlaim.api;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Locale;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import com.hackshield.vericlaim.domain.ClaimDecision;
 import com.hackshield.vericlaim.domain.ClaimSubmission;
 import com.hackshield.vericlaim.domain.EvidenceStore;
@@ -65,6 +71,53 @@ public class ClaimController {
     @Operation(summary = "Renvoie la trace de traitement etape par etape")
     public ProcessingTrace trace(@PathVariable String claimId) {
         return get(claimId).decision().trace();
+    }
+
+    /**
+     * Serves one of the claim's own attachments so the portal can show the evidence beside the
+     * decision. Addressed by position in the claim, never by a path from the caller, and confined to
+     * the data root. Served as an inert document: SVG scripts and active content cannot run.
+     */
+    @GetMapping("/{claimId}/attachments/{index}")
+    @Operation(summary = "Renvoie la piece jointe n d'un dossier, pour affichage")
+    public ResponseEntity<byte[]> attachment(@PathVariable String claimId, @PathVariable int index)
+            throws IOException {
+        Path file = claimService.attachmentFile(claimId, index)
+                .orElseThrow(() -> new NoSuchElementException(
+                        "Piece jointe introuvable : " + claimId + " #" + index));
+        MediaType type = displayTypeOf(file);
+        if (type == null) {
+            throw new NoSuchElementException("Type de piece jointe non affichable : " + file.getFileName());
+        }
+        return ResponseEntity.ok()
+                .contentType(type)
+                .header("X-Content-Type-Options", "nosniff")
+                .header("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; sandbox")
+                .header(HttpHeaders.CACHE_CONTROL, "no-store")
+                .body(Files.readAllBytes(file));
+    }
+
+    private static MediaType displayTypeOf(Path file) {
+        String name = file.getFileName().toString().toLowerCase(Locale.ROOT);
+        if (name.endsWith(".svg")) {
+            return MediaType.valueOf("image/svg+xml");
+        }
+        if (name.endsWith(".png")) {
+            return MediaType.IMAGE_PNG;
+        }
+        if (name.endsWith(".jpg") || name.endsWith(".jpeg")) {
+            return MediaType.IMAGE_JPEG;
+        }
+        if (name.endsWith(".webp")) {
+            return MediaType.valueOf("image/webp");
+        }
+        if (name.endsWith(".pdf")) {
+            return MediaType.APPLICATION_PDF;
+        }
+        if (name.endsWith(".txt") || name.endsWith(".md")) {
+            return new MediaType("text", "plain", java.nio.charset.StandardCharsets.UTF_8);
+        }
+        return null;
     }
 
     @PostMapping("/synthetic/{claimId}/run")
