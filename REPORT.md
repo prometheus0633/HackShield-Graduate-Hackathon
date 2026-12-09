@@ -2,18 +2,20 @@
 
 > Report content for the PDF submission. Every figure here comes from
 > `results/evaluation-report.json`, regenerated with `POST /api/evaluation/run`.
-> **Placeholders marked `<<>>` must be filled before submitting.**
+> **Member names and email addresses are deliberately not committed to this repository.**
+> They are filled in only in the PDF report sent to `axahackshield.hackthon@axa.com`, so that no
+> personal data is published on GitHub (see the challenge notes on committed data).
 
 ## 1. Team
 
 | Field | Value |
 | --- | --- |
-| Team name (as registered) | `<<TEAM NAME>>` |
-| Member 1 | `<<Full name>>` — `<<email>>` |
-| Member 2 | `<<Full name>>` — `<<email>>` |
-| Repository | `<<fork URL>>` |
-| Branch | `BRANCH_SQUAD <<Name>>` |
-| Commit evaluated | `<<git rev-parse --short HEAD>>` |
+| Team name (as registered) | **2 agents** |
+| Member 1 | *(filled in the submitted PDF — backend / frontend)* |
+| Member 2 | *(filled in the submitted PDF — AI / vision)* |
+| Repository | https://github.com/prometheus0633/HackShield-Graduate-Hackathon |
+| Branch | `BRANCH_SQUAD_2_agents` |
+| Commit evaluated | `2571cbb` (the commit this report's figures were measured on; later commits touch documentation only) |
 
 ## 2. Project description
 
