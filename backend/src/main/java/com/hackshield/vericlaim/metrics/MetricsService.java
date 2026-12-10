@@ -42,7 +42,26 @@ public class MetricsService {
     private volatile String damageAnalyzer = "unknown";
     private volatile boolean llmEnabled;
 
+    /**
+     * Set while the evaluation re-runs the pipeline for its sensitivity sweep, so those what-if
+     * runs do not count as processed claims. A claim submitted concurrently in that second would
+     * go unrecorded too; acceptable for a prototype, and stated in the README.
+     */
+    private volatile boolean muted;
+
+    public synchronized <T> T withoutRecording(java.util.function.Supplier<T> work) {
+        muted = true;
+        try {
+            return work.get();
+        } finally {
+            muted = false;
+        }
+    }
+
     public void recordClaim(ClaimDecision decision, long durationMs, double costEur) {
+        if (muted) {
+            return;
+        }
         claimsProcessed.incrementAndGet();
         synchronized (latencies) {
             if (latencies.size() < MAX_SAMPLES) {
@@ -55,6 +74,9 @@ public class MetricsService {
     }
 
     public void recordAgent(AgentResult result) {
+        if (muted) {
+            return;
+        }
         agentInvocations.computeIfAbsent(result.agentName(), key -> new AtomicLong()).incrementAndGet();
         if (result.status() == AgentResult.Status.FAILED
                 || result.status() == AgentResult.Status.LOW_QUALITY) {
@@ -63,16 +85,25 @@ public class MetricsService {
     }
 
     public void recordSchemaViolations(int count) {
+        if (muted) {
+            return;
+        }
         if (count > 0) {
             schemaViolations.addAndGet(count);
         }
     }
 
     public void recordRegeneration() {
+        if (muted) {
+            return;
+        }
         regenerations.incrementAndGet();
     }
 
     public void recordCitations(CitationCheck check) {
+        if (muted) {
+            return;
+        }
         citationsChecked.addAndGet(check.checked());
         citationsUnresolved.addAndGet(check.unknown().size());
         citationsUnsupported.addAndGet(check.unsupported().size());

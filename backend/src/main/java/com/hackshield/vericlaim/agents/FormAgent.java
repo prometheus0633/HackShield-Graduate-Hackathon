@@ -19,10 +19,23 @@ import org.springframework.stereotype.Component;
 @Component
 public class FormAgent implements EvidenceAgent {
 
-    /** Words that mark an incident nobody witnessed, which is a recognised fraud typology. */
-    private static final List<String> UNWITNESSED_MARKERS = List.of(
-            "alleged", "allegedly", "overnight", "pretendu", "presume", "nuit", "sans temoin",
-            "no witness", "unwitnessed", "aurait");
+    private final com.hackshield.vericlaim.config.VeriClaimProperties properties;
+
+    public FormAgent(com.hackshield.vericlaim.config.VeriClaimProperties properties) {
+        this.properties = properties;
+    }
+
+    /**
+     * Markers of an incident nobody witnessed (a recognised fraud typology), from configuration.
+     * Matched as whole words, so "nuit" does not fire inside a longer word.
+     */
+    static List<String> markersIn(String lowerText, List<String> markers) {
+        return markers.stream()
+                .filter(marker -> java.util.regex.Pattern.compile(
+                        "(?<![\\p{L}\\p{N}])" + java.util.regex.Pattern.quote(marker.toLowerCase())
+                                + "(?![\\p{L}\\p{N}])").matcher(lowerText).find())
+                .toList();
+    }
 
     @Override
     public String name() {
@@ -80,7 +93,7 @@ public class FormAgent implements EvidenceAgent {
         if (incident != null && incident.description() != null && !incident.description().isBlank()) {
             String description = incident.description();
             String lower = description.toLowerCase(Locale.ROOT);
-            List<String> markers = UNWITNESSED_MARKERS.stream().filter(lower::contains).toList();
+            List<String> markers = markersIn(lower, properties.getFraud().getUnwitnessedMarkers());
             Map<String, Object> attributes = new LinkedHashMap<>();
             attributes.put("description", description);
             attributes.put("unwitnessed_markers", markers);

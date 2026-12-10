@@ -82,6 +82,58 @@ public class VeriClaimProperties {
         private double amountMismatchTolerance = 0.20;
         /** A policy younger than this many days at the incident date is a soft signal. */
         private int recentPolicyDays = 60;
+        /**
+         * Weight of each fraud rule, by rule id. A rule absent from the map keeps the default set in
+         * {@code FraudRules}. The weights are expert-set, not learned: there are no labelled
+         * claims to learn from, which is why the evaluation reports their sensitivity.
+         */
+        private java.util.Map<String, Double> weights = new java.util.LinkedHashMap<>();
+        /** Words (matched as whole words) that mark an incident nobody witnessed. */
+        private java.util.List<String> unwitnessedMarkers = new java.util.ArrayList<>(java.util.List.of(
+                "alleged", "allegedly", "overnight", "pretendu", "presume", "nuit", "sans temoin",
+                "no witness", "unwitnessed", "aurait"));
+        /** Highest amount a minor visible damage explains, in EUR. */
+        private int minorCeilingEur = 1500;
+        /** Highest amount a moderate visible damage explains, in EUR. */
+        private int moderateCeilingEur = 4000;
+
+        public double weight(String ruleId, double defaultWeight) {
+            Double configured = weights.get(ruleId);
+            return configured == null ? defaultWeight : configured;
+        }
+
+        public java.util.Map<String, Double> getWeights() {
+            return weights;
+        }
+
+        public void setWeights(java.util.Map<String, Double> weights) {
+            this.weights = weights == null ? new java.util.LinkedHashMap<>() : new java.util.LinkedHashMap<>(weights);
+        }
+
+        public java.util.List<String> getUnwitnessedMarkers() {
+            return unwitnessedMarkers;
+        }
+
+        public void setUnwitnessedMarkers(java.util.List<String> unwitnessedMarkers) {
+            this.unwitnessedMarkers = unwitnessedMarkers == null ? new java.util.ArrayList<>()
+                    : new java.util.ArrayList<>(unwitnessedMarkers);
+        }
+
+        public int getMinorCeilingEur() {
+            return minorCeilingEur;
+        }
+
+        public void setMinorCeilingEur(int minorCeilingEur) {
+            this.minorCeilingEur = minorCeilingEur;
+        }
+
+        public int getModerateCeilingEur() {
+            return moderateCeilingEur;
+        }
+
+        public void setModerateCeilingEur(int moderateCeilingEur) {
+            this.moderateCeilingEur = moderateCeilingEur;
+        }
 
         public double getBaseRate() {
             return baseRate;

@@ -31,7 +31,7 @@ public class FraudRules {
      * that are simply being refused on cover.
      */
     @Bean
-    public FraudRule estimatePredatesIncidentRule() {
+    public FraudRule estimatePredatesIncidentRule(VeriClaimProperties properties) {
         return new FraudRule() {
             @Override
             public String id() {
@@ -40,7 +40,7 @@ public class FraudRules {
 
             @Override
             public double weight() {
-                return 0.40;
+                return properties.getFraud().weight("ESTIMATE_PREDATES_INCIDENT", 0.40);
             }
 
             @Override
@@ -82,7 +82,7 @@ public class FraudRules {
 
             @Override
             public double weight() {
-                return 0.35;
+                return properties.getFraud().weight("AMOUNT_MISMATCH", 0.35);
             }
 
             @Override
@@ -119,7 +119,7 @@ public class FraudRules {
 
     /** The amount claimed is not explained by the damage visible on the images. */
     @Bean
-    public FraudRule damageSeverityMismatchRule() {
+    public FraudRule damageSeverityMismatchRule(VeriClaimProperties properties) {
         return new FraudRule() {
             @Override
             public String id() {
@@ -128,7 +128,7 @@ public class FraudRules {
 
             @Override
             public double weight() {
-                return 0.25;
+                return properties.getFraud().weight("DAMAGE_SEVERITY_MISMATCH", 0.25);
             }
 
             @Override
@@ -148,8 +148,8 @@ public class FraudRules {
                 int declared = facts.declaredAmountEur().value();
                 int ceiling = switch (severity) {
                     case NONE -> 0;
-                    case MINOR -> 1500;
-                    case MODERATE -> 4000;
+                    case MINOR -> properties.getFraud().getMinorCeilingEur();
+                    case MODERATE -> properties.getFraud().getModerateCeilingEur();
                     case SEVERE, UNKNOWN -> Integer.MAX_VALUE;
                 };
                 if (declared <= ceiling) {
@@ -167,7 +167,7 @@ public class FraudRules {
 
     /** Incidents nobody witnessed are a recognised typology, and a weak signal on their own. */
     @Bean
-    public FraudRule unwitnessedIncidentRule() {
+    public FraudRule unwitnessedIncidentRule(VeriClaimProperties properties) {
         return new FraudRule() {
             @Override
             public String id() {
@@ -176,7 +176,7 @@ public class FraudRules {
 
             @Override
             public double weight() {
-                return 0.20;
+                return properties.getFraud().weight("UNWITNESSED_INCIDENT", 0.20);
             }
 
             @Override
@@ -209,7 +209,7 @@ public class FraudRules {
 
             @Override
             public double weight() {
-                return 0.15;
+                return properties.getFraud().weight("RECENT_POLICY", 0.15);
             }
 
             @Override
@@ -236,7 +236,7 @@ public class FraudRules {
 
     /** A collision claim with no analysable image at all leaves the damage unverifiable. */
     @Bean
-    public FraudRule unverifiableDamageRule() {
+    public FraudRule unverifiableDamageRule(VeriClaimProperties properties) {
         return new FraudRule() {
             @Override
             public String id() {
@@ -245,7 +245,7 @@ public class FraudRules {
 
             @Override
             public double weight() {
-                return 0.10;
+                return properties.getFraud().weight("UNVERIFIABLE_DAMAGE", 0.10);
             }
 
             @Override
@@ -270,7 +270,7 @@ public class FraudRules {
 
     /** Any material contradiction found by the auditor feeds the score once, with its own weight. */
     @Bean
-    public FraudRule materialContradictionRule() {
+    public FraudRule materialContradictionRule(VeriClaimProperties properties) {
         return new FraudRule() {
             @Override
             public String id() {
@@ -279,7 +279,7 @@ public class FraudRules {
 
             @Override
             public double weight() {
-                return 0.30;
+                return properties.getFraud().weight("MATERIAL_CONTRADICTION", 0.30);
             }
 
             @Override
@@ -301,10 +301,13 @@ public class FraudRules {
     }
 
     /**
-     * Whether there is anything to defraud: a claim whose guarantee is absent from the contract
-     * carries no payout risk, so exposure-driven signals stay silent and the file is simply refused.
+     * Whether there is anything to defraud: a claim whose guarantee is absent from the contract, or
+     * whose incident falls outside the policy period, carries no payout risk, so exposure-driven
+     * signals stay silent and the file is simply refused. The anomaly itself is still recorded by
+     * the consistency auditor.
      */
     private static boolean exposureExists(ClaimFacts facts) {
-        return Boolean.TRUE.equals(facts.guaranteePresent().value());
+        return Boolean.TRUE.equals(facts.guaranteePresent().value())
+                && !Boolean.FALSE.equals(facts.policyActive().value());
     }
 }

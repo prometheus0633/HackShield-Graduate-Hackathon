@@ -60,6 +60,11 @@ public class ClaimService {
                 .toList();
     }
 
+    /** Runs a case through the pipeline without storing it: for the evaluation's what-if sweeps. */
+    public ProcessedClaim dryRun(ClaimSubmission submission, Path claimRoot) {
+        return orchestrator.process(submission, claimRoot);
+    }
+
     /** Runs the held-out cases of data/holdout-dataset. */
     public List<ProcessedClaim> runHoldoutCases() {
         return syntheticCases.holdoutClaims().stream()

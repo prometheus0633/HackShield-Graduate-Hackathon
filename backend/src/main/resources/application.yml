@@ -30,6 +30,21 @@ vericlaim:
     high-threshold: 0.65
     amount-mismatch-tolerance: 0.20
     recent-policy-days: 60
+    # Expert-set weights, combined by noisy-OR. Not learned: there is no labelled data to learn
+    # from. POST /api/evaluation/run reports how many cases change when each one moves by +/-25 %.
+    weights:
+      ESTIMATE_PREDATES_INCIDENT: 0.40
+      AMOUNT_MISMATCH: 0.35
+      MATERIAL_CONTRADICTION: 0.30
+      DAMAGE_SEVERITY_MISMATCH: 0.25
+      UNWITNESSED_INCIDENT: 0.20
+      RECENT_POLICY: 0.15
+      UNVERIFIABLE_DAMAGE: 0.10
+    # Whole-word markers of an incident nobody witnessed (a weak signal on its own).
+    unwitnessed-markers: [alleged, allegedly, overnight, pretendu, presume, nuit, sans temoin, no witness, unwitnessed, aurait]
+    # Highest claimed amount (EUR) that a minor / moderate visible damage explains.
+    minor-ceiling-eur: 1500
+    moderate-ceiling-eur: 4000
   ai:
     # Blank on purpose: the pipeline is fully offline and reproducible by default.
     # Point this at the vision service to swap in the VehiDE damage model.

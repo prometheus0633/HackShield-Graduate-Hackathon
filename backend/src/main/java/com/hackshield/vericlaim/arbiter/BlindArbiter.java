@@ -101,6 +101,25 @@ public class BlindArbiter {
                     errorStates, clauseFindings, null, null);
         }
 
+        // 2b. A guarantee the contract wording does not govern. The policy may list theft or glass,
+        // but the clauses only set conditions for collision damage and its exclusions, so there is
+        // no rule to decide on and nothing to score against: a human decides.
+        if (!facts.isCollision()) {
+            cite(citations, facts.incidentType().evidenceId(), facts.guaranteePresent().evidenceId(),
+                    "ev-form-attachment-inventory");
+            citeClause(citations, applicableClauses, "C-03");
+            errorStates.add(ErrorState.NEEDS_HUMAN_REVIEW.value());
+            return new ClaimDecision(store.claimId(), CoverageDecision.UNDETERMINED,
+                    Route.HUMAN_REVIEW, store.fraud().score(), FraudRisk.UNKNOWN,
+                    store.fraud().signals(), null, facts.deductibleEur().value(),
+                    List.copyOf(citations), 0.40, true,
+                    "La garantie " + facts.requiredGuarantee().orElse("inconnue")
+                            + " figure au contrat, mais le libelle contractuel ne contient aucune "
+                            + "clause qui en fixe les conditions. Aucune decision automatique n'est "
+                            + "possible : le dossier est confie a un gestionnaire.",
+                    errorStates, clauseFindings, null, null);
+        }
+
         // 3. Incomplete file: ordinary human review, explicitly not a fraud accusation.
         List<String> missingEvidence = facts.missingRequiredEvidence();
         if (facts.isCollision() && !missingEvidence.isEmpty()) {
