@@ -52,6 +52,13 @@ vericlaim:
     damage-analyzer-timeout-ms: 4000
     llm-url: ${VERICLAIM_LLM_URL:}
     llm-model: ${VERICLAIM_LLM_MODEL:}
+  store:
+    # Claims and reviews are journaled here and replayed at startup ("none" keeps them in memory).
+    dir: ${VERICLAIM_STORE_DIR:var}
+  security:
+    # Required to record a review, reset the counters or write artefacts. Keep it in your local
+    # .env, never in git. Blank: a random token is generated and printed in the log at startup.
+    reviewer-token: ${VERICLAIM_REVIEWER_TOKEN:}
   decision:
     min-automatic-confidence: 0.70
     agent-retries: 1

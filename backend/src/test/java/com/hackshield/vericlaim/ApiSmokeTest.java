@@ -88,6 +88,7 @@ class ApiSmokeTest {
                 .andExpect(jsonPath("$[0].claim_id").value("CLM-SYN-003"));
 
         mockMvc.perform(post("/api/review/CLM-SYN-003")
+                        .header("X-Reviewer-Token", "test-reviewer-token")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"decision\":\"not_covered\",\"reviewer\":\"gestionnaire-1\","
                                 + "\"rationale\":\"Contradictions confirmees apres contact assure.\"}"))
@@ -152,5 +153,27 @@ class ApiSmokeTest {
                 .andExpect(jsonPath("$.human_review_rate").value(0.5))
                 .andExpect(jsonPath("$.fraud_confusion_matrix.true_positives").value(1))
                 .andExpect(jsonPath("$.cases").isArray());
+    }
+
+    @Test
+    @DisplayName("Reviewer actions are refused without the reviewer token; reading stays open")
+    void reviewerActionsRequireTheToken() throws Exception {
+        mockMvc.perform(post("/api/claims/synthetic/CLM-SYN-003/run")).andExpect(status().isOk());
+        String verdict = "{\"decision\":\"not_covered\",\"reviewer\":\"x\",\"rationale\":\"y\"}";
+
+        mockMvc.perform(post("/api/review/CLM-SYN-003")
+                        .contentType(MediaType.APPLICATION_JSON).content(verdict))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.error_state").value("invalid_input"));
+        mockMvc.perform(post("/api/review/CLM-SYN-003")
+                        .header("X-Reviewer-Token", "wrong")
+                        .contentType(MediaType.APPLICATION_JSON).content(verdict))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(post("/api/metrics/reset")).andExpect(status().isUnauthorized());
+        mockMvc.perform(post("/api/evaluation/run").param("write_artefacts", "true"))
+                .andExpect(status().isUnauthorized());
+
+        mockMvc.perform(get("/api/review/queue")).andExpect(status().isOk());
+        mockMvc.perform(get("/api/claims/CLM-SYN-003")).andExpect(status().isOk());
     }
 }
