@@ -1,0 +1,8 @@
+{
+  "error": {
+    "code": "invalid_input",
+    "message": "Request fields do not match the API schema.",
+    "attachment_id": null,
+    "retryable": false
+  }
+}

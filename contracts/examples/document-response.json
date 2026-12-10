@@ -1,0 +1,150 @@
+{
+  "claim_id": "CLM-SYN-001",
+  "agent": "document_agent",
+  "status": "success",
+  "evidences": [
+    {
+      "evidence_id": "ev-81ec43b86d5cee0bd7ea0032301cfa9e",
+      "source_type": "pdf",
+      "source_ref": "att-002#page=1&L2",
+      "claim": "The document states: Reference: DEV-001",
+      "confidence": 1.0,
+      "attributes": {
+        "evidence_type": "document_metadata",
+        "document_type": "repair_estimate",
+        "original_format": "txt",
+        "sha256": "92a028d4da969c13fe7f24b2880703983c80af3da35ef5ca4f0f78f84ccfa191",
+        "estimate_reference": "DEV-001",
+        "document_date": null,
+        "garage": null,
+        "quote": "Reference: DEV-001",
+        "provenance": {
+          "extraction_method": "text",
+          "inference_timestamp": "2026-12-10T12:54:36.881580+00:00",
+          "confidence_method": "extraction_reliability",
+          "source_attachment_id": "att-002",
+          "page": 1,
+          "line": 2,
+          "file_sha256": "92a028d4da969c13fe7f24b2880703983c80af3da35ef5ca4f0f78f84ccfa191",
+          "model": null
+        }
+      }
+    },
+    {
+      "evidence_id": "ev-c21c028bb3bf341b76a33356edd29c2f",
+      "source_type": "pdf",
+      "source_ref": "att-002#page=1&L3",
+      "claim": "The document states: Vehicule: modele fictif VC-01",
+      "confidence": 1.0,
+      "attributes": {
+        "evidence_type": "vehicle_identity",
+        "vehicle_model": "modele fictif VC-01",
+        "vin": null,
+        "registration": null,
+        "quote": "Vehicule: modele fictif VC-01",
+        "provenance": {
+          "extraction_method": "text",
+          "inference_timestamp": "2026-12-10T12:54:36.881872+00:00",
+          "confidence_method": "extraction_reliability",
+          "source_attachment_id": "att-002",
+          "page": 1,
+          "line": 3,
+          "file_sha256": "92a028d4da969c13fe7f24b2880703983c80af3da35ef5ca4f0f78f84ccfa191",
+          "model": null
+        }
+      }
+    },
+    {
+      "evidence_id": "ev-523f4963e0853a2949e2f3076773a7a4",
+      "source_type": "pdf",
+      "source_ref": "att-002#page=1&L4",
+      "claim": "The document states: Zone: aile avant gauche et portiere avant gauche",
+      "confidence": 1.0,
+      "attributes": {
+        "evidence_type": "repair_details",
+        "damaged_parts": [
+          "front_left_door",
+          "front_left_fender"
+        ],
+        "repair_operations": [],
+        "quote": "Zone: aile avant gauche et portiere avant gauche",
+        "original_format": "txt",
+        "provenance": {
+          "extraction_method": "text",
+          "inference_timestamp": "2026-12-10T12:54:36.882215+00:00",
+          "confidence_method": "extraction_reliability",
+          "source_attachment_id": "att-002",
+          "page": 1,
+          "line": 4,
+          "file_sha256": "92a028d4da969c13fe7f24b2880703983c80af3da35ef5ca4f0f78f84ccfa191",
+          "model": null
+        }
+      }
+    },
+    {
+      "evidence_id": "ev-08cb82126efa6d6bab7c3395f8dd54e3",
+      "source_type": "pdf",
+      "source_ref": "att-002#page=1&L5",
+      "claim": "The document states: Montant total TTC: 1850 EUR",
+      "confidence": 1.0,
+      "attributes": {
+        "evidence_type": "repair_amount",
+        "repair_amount_eur": 1850.0,
+        "amount": 1850.0,
+        "currency": "EUR",
+        "original_format": "txt",
+        "quote": "Montant total TTC: 1850 EUR",
+        "provenance": {
+          "extraction_method": "text",
+          "inference_timestamp": "2026-12-10T12:54:36.882327+00:00",
+          "confidence_method": "extraction_reliability",
+          "source_attachment_id": "att-002",
+          "page": 1,
+          "line": 5,
+          "file_sha256": "92a028d4da969c13fe7f24b2880703983c80af3da35ef5ca4f0f78f84ccfa191",
+          "model": null
+        }
+      }
+    },
+    {
+      "evidence_id": "ev-4455f306a3deaa057644bc97f5017071",
+      "source_type": "pdf",
+      "source_ref": "att-002#page=1&L6",
+      "claim": "The document states: Date du devis: 2026-11-18",
+      "confidence": 1.0,
+      "attributes": {
+        "evidence_type": "document_metadata",
+        "document_type": "repair_estimate",
+        "original_format": "txt",
+        "sha256": "92a028d4da969c13fe7f24b2880703983c80af3da35ef5ca4f0f78f84ccfa191",
+        "estimate_reference": null,
+        "document_date": "2026-11-18",
+        "garage": null,
+        "quote": "Date du devis: 2026-11-18",
+        "provenance": {
+          "extraction_method": "text",
+          "inference_timestamp": "2026-12-10T12:54:36.882811+00:00",
+          "confidence_method": "extraction_reliability",
+          "source_attachment_id": "att-002",
+          "page": 1,
+          "line": 6,
+          "file_sha256": "92a028d4da969c13fe7f24b2880703983c80af3da35ef5ca4f0f78f84ccfa191",
+          "model": null
+        }
+      }
+    }
+  ],
+  "warnings": [],
+  "errors": [],
+  "metrics": {
+    "processing_time_ms": 5.02,
+    "model": null,
+    "provider": null,
+    "extraction_method": "text",
+    "provider_latency_ms": 0.0,
+    "retries": 0,
+    "input_tokens": null,
+    "output_tokens": null,
+    "estimated_cost_usd": 0.0
+  }
+}
