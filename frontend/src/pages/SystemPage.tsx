@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { api } from '../api/client';
+import { api, ApiError, reviewerToken } from '../api/client';
 import { Card, ErrorNotice, Loading, Meter, Spinner, Stat, StatStrip } from '../components/ui';
 import { errorMessage, ms, num, pct } from '../lib/format';
 import { useAsync } from '../lib/useAsync';
@@ -13,11 +13,17 @@ export function SystemPage() {
   const [error, setError] = useState<string>();
 
   const reset = async () => {
+    if (!reviewerToken.get()) {
+      const entered = window.prompt('Reviewer token (VERICLAIM_REVIEWER_TOKEN, or the one printed in the backend log):');
+      if (!entered) return;
+      reviewerToken.set(entered);
+    }
     setResetting(true);
     setError(undefined);
     try {
       metrics.setData(await api.resetMetrics());
     } catch (e) {
+      if (e instanceof ApiError && e.status === 401) reviewerToken.set('');
       setError(errorMessage(e));
     } finally {
       setResetting(false);

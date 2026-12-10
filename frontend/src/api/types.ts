@@ -214,7 +214,8 @@ export interface CaseOutcome {
   expected_route: string;
   actual_route: string;
   route_matches: boolean;
-  expected_fraud_risk: string;
+  /** Absent when the expectation leaves it unscored. */
+  expected_fraud_risk?: string;
   actual_fraud_risk: string;
   fraud_risk_matches: boolean;
   required_citations: string[];
@@ -225,6 +226,8 @@ export interface CaseOutcome {
   fraud_score: number;
   fraud_signals: string[];
   eligible_amount_eur?: number;
+  expected_eligible_amount_eur?: number;
+  eligible_amount_matches: boolean;
   confidence: number;
   error_states: string[];
   latency_ms: number;
@@ -262,6 +265,35 @@ export interface EvaluationReport {
   p95_latency_ms: number;
   estimated_cost_per_claim_eur: number;
   cases: CaseOutcome[];
+  holdout?: DatasetScore;
+  sensitivity?: SensitivityResult;
+}
+
+export interface DatasetScore {
+  dataset: string;
+  description: string;
+  case_count: number;
+  decision_accuracy: number;
+  route_accuracy: number;
+  fraud_risk_accuracy: number;
+  eligible_amount_accuracy: number;
+  fully_correct_rate: number;
+  required_citation_coverage: number;
+  citation_resolution_rate: number;
+  fraud_precision: number;
+  fraud_recall: number;
+  fraud_f1: number;
+  misses: string[];
+  cases: CaseOutcome[];
+}
+
+export interface SensitivityResult {
+  method: string;
+  cases_per_run: number;
+  runs: number;
+  perturbations_with_changes: number;
+  perturbations: { parameter: string; baseline: number; tested: number; changed_cases: string[] }[];
+  margins: { claim_id: string; fraud_score: number; nearest_threshold: number; margin: number }[];
 }
 
 export interface FraudRuleDescription {
