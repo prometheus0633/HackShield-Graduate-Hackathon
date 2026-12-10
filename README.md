@@ -56,7 +56,7 @@ To install it, see [Step 6](#step-6-optional-turn-on-the-vision-model).
 ```bash
 git clone https://github.com/prometheus0633/HackShield-Graduate-Hackathon.git
 cd HackShield-Graduate-Hackathon
-git checkout BRANCH_SQUAD_2_agents
+git checkout BRANCH_2-agents
 ```
 
 ## Step 3. Start everything

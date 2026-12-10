@@ -14,7 +14,7 @@
 | Member 1 | *(filled in the submitted PDF — backend / frontend)* |
 | Member 2 | *(filled in the submitted PDF — AI / vision)* |
 | Repository | https://github.com/prometheus0633/HackShield-Graduate-Hackathon |
-| Branch | `BRANCH_SQUAD_2_agents` |
+| Branch | `BRANCH_2-agents`, the official `BRANCH_<Squad Name>` form (`BRANCH_SQUAD_2_agents` holds the same commits) |
 | Commit evaluated | `86075d4` (the code the figures in `results/` were generated on). Re-run on the final code on 2026-12-10: every decision, route, score, amount and citation identical; only the timings differ |
 
 ## 2. Project description
