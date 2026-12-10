@@ -1,0 +1,254 @@
+{
+  "claim_id": "CLM-SYN-001",
+  "agent": "contract_agent",
+  "status": "partial",
+  "evidences": [
+    {
+      "evidence_id": "ev-317ef4ee0d66fdcc7081e156c0d6e4c7",
+      "source_type": "contract",
+      "source_ref": "auto-policy-synthetic.md#C-03",
+      "claim": "Clause C-03: satisfied. See conditions.",
+      "confidence": 1.0,
+      "attributes": {
+        "evidence_type": "clause_assessment",
+        "clause_id": "C-03",
+        "category": "required_documents",
+        "assessment": "satisfied",
+        "supporting_evidence_ids": [
+          "ev-523f4963e0853a2949e2f3076773a7a4",
+          "ev-ee2aca4cfd5394e970269c349cfa71c9"
+        ],
+        "conditions": [
+          {
+            "name": "incident_description",
+            "status": "satisfied",
+            "evidence_ids": [
+              "ev-ee2aca4cfd5394e970269c349cfa71c9"
+            ],
+            "detail": "A declared description is required."
+          },
+          {
+            "name": "damage_evidence",
+            "status": "satisfied",
+            "evidence_ids": [
+              "ev-523f4963e0853a2949e2f3076773a7a4"
+            ],
+            "detail": "Missing evidence remains unknown and does not prove fraud."
+          }
+        ],
+        "quote": "The claimant must provide a description of the incident and reasonable evidence of the damage. Missing evidence does not prove fraud; it requires human review.",
+        "contract_id": "auto-policy-synthetic",
+        "contract_version": "b6cbb4cb10a143c7ccc60ef38c4979aba9ba069db5145b78f89c76cc9235aaed",
+        "retrieval_method": "full_clause_lexical",
+        "deductible_eur": null,
+        "requires_java_evaluation": false,
+        "provenance": {
+          "extraction_method": "deterministic",
+          "inference_timestamp": "2026-12-10T12:54:36.888259+00:00",
+          "confidence_method": "extraction_reliability",
+          "contract_version": "b6cbb4cb10a143c7ccc60ef38c4979aba9ba069db5145b78f89c76cc9235aaed"
+        }
+      }
+    },
+    {
+      "evidence_id": "ev-b9ac80fec6f65e9e5bc33640fc37ed5e",
+      "source_type": "contract",
+      "source_ref": "auto-policy-synthetic.md#C-02",
+      "claim": "Clause C-02: not_applicable. See conditions.",
+      "confidence": 1.0,
+      "attributes": {
+        "evidence_type": "clause_assessment",
+        "clause_id": "C-02",
+        "category": "exclusion",
+        "assessment": "not_applicable",
+        "supporting_evidence_ids": [
+          "ev-ee2aca4cfd5394e970269c349cfa71c9"
+        ],
+        "conditions": [
+          {
+            "name": "reported_excluded_event",
+            "status": "not_applicable",
+            "evidence_ids": [
+              "ev-ee2aca4cfd5394e970269c349cfa71c9"
+            ],
+            "detail": "Reported event type only; this is not a final coverage decision."
+          }
+        ],
+        "quote": "Mechanical failure without an insured collision is excluded from `collision_damage` coverage.",
+        "contract_id": "auto-policy-synthetic",
+        "contract_version": "b6cbb4cb10a143c7ccc60ef38c4979aba9ba069db5145b78f89c76cc9235aaed",
+        "retrieval_method": "full_clause_lexical",
+        "deductible_eur": null,
+        "requires_java_evaluation": false,
+        "provenance": {
+          "extraction_method": "deterministic",
+          "inference_timestamp": "2026-12-10T12:54:36.888320+00:00",
+          "confidence_method": "extraction_reliability",
+          "contract_version": "b6cbb4cb10a143c7ccc60ef38c4979aba9ba069db5145b78f89c76cc9235aaed"
+        }
+      }
+    },
+    {
+      "evidence_id": "ev-b44ac550c0b0149fe3228b3b319b9e75",
+      "source_type": "contract",
+      "source_ref": "auto-policy-synthetic.md#C-04",
+      "claim": "Clause C-04: unknown. See conditions.",
+      "confidence": 1.0,
+      "attributes": {
+        "evidence_type": "clause_assessment",
+        "clause_id": "C-04",
+        "category": "fraud_review",
+        "assessment": "unknown",
+        "supporting_evidence_ids": [],
+        "conditions": [
+          {
+            "name": "final_fraud_and_consistency_review",
+            "status": "unknown",
+            "evidence_ids": [],
+            "detail": "Java must evaluate material contradictions after merging results; the initial fraud score is not proof that checks passed."
+          }
+        ],
+        "quote": "Material contradictions between the declared date, the damage description, the repair estimate and available history require a fraud review. A fraud signal is not, by itself, proof of fraud.",
+        "contract_id": "auto-policy-synthetic",
+        "contract_version": "b6cbb4cb10a143c7ccc60ef38c4979aba9ba069db5145b78f89c76cc9235aaed",
+        "retrieval_method": "full_clause_lexical",
+        "deductible_eur": null,
+        "requires_java_evaluation": true,
+        "provenance": {
+          "extraction_method": "deterministic",
+          "inference_timestamp": "2026-12-10T12:54:36.888349+00:00",
+          "confidence_method": "extraction_reliability",
+          "contract_version": "b6cbb4cb10a143c7ccc60ef38c4979aba9ba069db5145b78f89c76cc9235aaed"
+        }
+      }
+    },
+    {
+      "evidence_id": "ev-a9db770663cc5b887b4a5760d5f225a2",
+      "source_type": "contract",
+      "source_ref": "auto-policy-synthetic.md#C-05",
+      "claim": "Clause C-05: unknown. See conditions.",
+      "confidence": 1.0,
+      "attributes": {
+        "evidence_type": "clause_assessment",
+        "clause_id": "C-05",
+        "category": "deductible",
+        "assessment": "unknown",
+        "supporting_evidence_ids": [
+          "ev-87acf43c31f6205778eae879a8ecf63e",
+          "ev-f0a9d3e151aefb784524e7111469be8a"
+        ],
+        "conditions": [
+          {
+            "name": "policy_deductible",
+            "status": "satisfied",
+            "evidence_ids": [
+              "ev-87acf43c31f6205778eae879a8ecf63e",
+              "ev-f0a9d3e151aefb784524e7111469be8a"
+            ],
+            "detail": "Deductible is recorded without computing any payout."
+          },
+          {
+            "name": "claim_accepted",
+            "status": "unknown",
+            "evidence_ids": [],
+            "detail": "Only Java determines acceptance and eligible amount."
+          }
+        ],
+        "quote": "When a covered claim is accepted, the deductible stated in the policy is subtracted from the eligible repair amount.",
+        "contract_id": "auto-policy-synthetic",
+        "contract_version": "b6cbb4cb10a143c7ccc60ef38c4979aba9ba069db5145b78f89c76cc9235aaed",
+        "retrieval_method": "full_clause_lexical",
+        "deductible_eur": 300.0,
+        "requires_java_evaluation": true,
+        "provenance": {
+          "extraction_method": "deterministic",
+          "inference_timestamp": "2026-12-10T12:54:36.888396+00:00",
+          "confidence_method": "extraction_reliability",
+          "contract_version": "b6cbb4cb10a143c7ccc60ef38c4979aba9ba069db5145b78f89c76cc9235aaed"
+        }
+      }
+    },
+    {
+      "evidence_id": "ev-36cf28bd41c897c30aec1056da9422d2",
+      "source_type": "contract",
+      "source_ref": "auto-policy-synthetic.md#C-01",
+      "claim": "Clause C-01: unknown. See conditions.",
+      "confidence": 1.0,
+      "attributes": {
+        "evidence_type": "clause_assessment",
+        "clause_id": "C-01",
+        "category": "coverage",
+        "assessment": "unknown",
+        "supporting_evidence_ids": [
+          "ev-87acf43c31f6205778eae879a8ecf63e",
+          "ev-ee2aca4cfd5394e970269c349cfa71c9",
+          "ev-f0a9d3e151aefb784524e7111469be8a"
+        ],
+        "conditions": [
+          {
+            "name": "collision_event",
+            "status": "satisfied",
+            "evidence_ids": [
+              "ev-ee2aca4cfd5394e970269c349cfa71c9"
+            ],
+            "detail": "Explicit declared incident type."
+          },
+          {
+            "name": "coverage_membership",
+            "status": "satisfied",
+            "evidence_ids": [
+              "ev-87acf43c31f6205778eae879a8ecf63e",
+              "ev-f0a9d3e151aefb784524e7111469be8a"
+            ],
+            "detail": "Authoritative policy must belong to this declaration and contract."
+          },
+          {
+            "name": "policy_active",
+            "status": "satisfied",
+            "evidence_ids": [
+              "ev-ee2aca4cfd5394e970269c349cfa71c9",
+              "ev-87acf43c31f6205778eae879a8ecf63e",
+              "ev-f0a9d3e151aefb784524e7111469be8a",
+              "ev-87acf43c31f6205778eae879a8ecf63e",
+              "ev-f0a9d3e151aefb784524e7111469be8a"
+            ],
+            "detail": "Inclusive effective date comparison."
+          },
+          {
+            "name": "damage_consistent",
+            "status": "unknown",
+            "evidence_ids": [],
+            "detail": "Requires Java consistency assessment; no audit is performed here."
+          }
+        ],
+        "quote": "Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.",
+        "contract_id": "auto-policy-synthetic",
+        "contract_version": "b6cbb4cb10a143c7ccc60ef38c4979aba9ba069db5145b78f89c76cc9235aaed",
+        "retrieval_method": "full_clause_lexical",
+        "deductible_eur": null,
+        "requires_java_evaluation": true,
+        "provenance": {
+          "extraction_method": "deterministic",
+          "inference_timestamp": "2026-12-10T12:54:36.888487+00:00",
+          "confidence_method": "extraction_reliability",
+          "contract_version": "b6cbb4cb10a143c7ccc60ef38c4979aba9ba069db5145b78f89c76cc9235aaed"
+        }
+      }
+    }
+  ],
+  "warnings": [
+    "Some conditions remain unknown or await Java review; no final decision made."
+  ],
+  "errors": [],
+  "metrics": {
+    "processing_time_ms": 0.892,
+    "model": null,
+    "provider": null,
+    "extraction_method": "full_clause_lexical",
+    "provider_latency_ms": 0.0,
+    "retries": 0,
+    "input_tokens": null,
+    "output_tokens": null,
+    "estimated_cost_usd": 0.0
+  }
+}

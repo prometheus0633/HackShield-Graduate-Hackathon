@@ -1,0 +1,53 @@
+{
+  "claim_id": "CLM-SYN-001",
+  "agent": "vision_agent",
+  "status": "partial",
+  "evidences": [
+    {
+      "evidence_id": "ev-7ca37428b40ef9b0ce2a55ab90575df0",
+      "source_type": "image",
+      "source_ref": "att-001",
+      "claim": "Image metadata and hashes were calculated from the uploaded file.",
+      "confidence": 1.0,
+      "attributes": {
+        "evidence_type": "image_metadata",
+        "sha256": "929b7e6954c199efb48750dcf1e7647bdae9b2548c187259484a5d45bfef484b",
+        "perceptual_hash": "b9b7860d33356cc2",
+        "hash_algorithm": "phash-64",
+        "image_width": 1200,
+        "image_height": 700,
+        "processed_width": 1200,
+        "processed_height": 700,
+        "original_format": "svg",
+        "image_quality": "acceptable",
+        "blur_laplacian_variance": 883.2392595238096,
+        "provenance": {
+          "extraction_method": "deterministic",
+          "inference_timestamp": "2026-12-10T12:54:36.871129+00:00",
+          "confidence_method": "extraction_reliability",
+          "source_attachment_id": "att-001"
+        }
+      }
+    }
+  ],
+  "warnings": [],
+  "errors": [
+    {
+      "code": "provider_unavailable",
+      "message": "Required model/provider is not configured.",
+      "attachment_id": "att-001",
+      "retryable": false
+    }
+  ],
+  "metrics": {
+    "processing_time_ms": 267.843,
+    "model": null,
+    "provider": null,
+    "extraction_method": "image_preprocessing",
+    "provider_latency_ms": 0.0,
+    "retries": 0,
+    "input_tokens": null,
+    "output_tokens": null,
+    "estimated_cost_usd": 0.0
+  }
+}

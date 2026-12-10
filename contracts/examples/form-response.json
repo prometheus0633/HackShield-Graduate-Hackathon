@@ -1,0 +1,87 @@
+{
+  "claim_id": "CLM-SYN-001",
+  "agent": "form_agent",
+  "status": "success",
+  "evidences": [
+    {
+      "evidence_id": "ev-ee2aca4cfd5394e970269c349cfa71c9",
+      "source_type": "form",
+      "source_ref": "claim.json#/incident",
+      "claim": "The declaration records the following incident facts; the event is not verified.",
+      "confidence": 1.0,
+      "attributes": {
+        "evidence_type": "incident",
+        "incident_date": "2026-11-17",
+        "incident_type": "collision",
+        "description": "Lateral impact while parking.",
+        "original_declaration": {
+          "claim_id": "CLM-SYN-001",
+          "policy_id": "POL-SYN-AUTO-001",
+          "incident": {
+            "date": "2026-11-17",
+            "type": "collision",
+            "description": "Lateral impact while parking."
+          },
+          "estimated_amount_eur": 1850,
+          "attachments": [
+            "../sample-claim/damage-left-side.svg",
+            "../sample-claim/repair-estimate.txt"
+          ],
+          "reported_by": "policyholder"
+        },
+        "inferred": false,
+        "provenance": {
+          "extraction_method": "deterministic",
+          "inference_timestamp": "2026-12-10T12:54:36.600299+00:00",
+          "confidence_method": "extraction_reliability"
+        }
+      }
+    },
+    {
+      "evidence_id": "ev-9aff1dfe8629f037dc750088fbda5c74",
+      "source_type": "form",
+      "source_ref": "claim.json#/estimated_amount_eur",
+      "claim": "The claimant declares an estimated EUR amount.",
+      "confidence": 1.0,
+      "attributes": {
+        "evidence_type": "declared_amount",
+        "declared_amount_eur": 1850.0,
+        "provenance": {
+          "extraction_method": "deterministic",
+          "inference_timestamp": "2026-12-10T12:54:36.600555+00:00",
+          "confidence_method": "extraction_reliability"
+        }
+      }
+    },
+    {
+      "evidence_id": "ev-f0a9d3e151aefb784524e7111469be8a",
+      "source_type": "form",
+      "source_ref": "claim.json#/policy_id",
+      "claim": "The claimant references this policy; Java must verify it.",
+      "confidence": 1.0,
+      "attributes": {
+        "evidence_type": "policy_reference",
+        "policy_id": "POL-SYN-AUTO-001",
+        "authoritative": false,
+        "provenance": {
+          "extraction_method": "deterministic",
+          "inference_timestamp": "2026-12-10T12:54:36.600602+00:00",
+          "confidence_method": "extraction_reliability"
+        }
+      }
+    }
+  ],
+  "warnings": [],
+  "errors": [],
+  "metrics": {
+    "processing_time_ms": 1.319,
+    "model": null,
+    "provider": null,
+    "extraction_method": "structured_fields",
+    "provider_latency_ms": 0.0,
+    "retries": 0,
+    "input_tokens": null,
+    "output_tokens": null,
+    "estimated_cost_usd": 0.0
+  }
+}
