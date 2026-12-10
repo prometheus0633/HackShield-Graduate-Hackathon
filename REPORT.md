@@ -158,6 +158,8 @@ implementation and left the kit's specification files untouched.
 | --- | --- |
 | `backend/` | 85 Java source files, 12 test classes, 57 tests |
 | `frontend/` | React + TypeScript claims portal, built into the backend jar |
+| `ai-service/` | Python FastAPI evidence-extraction service (forms, documents with OCR, vision-model images, clause retrieval); 83 tests; not yet wired to the Java pipeline |
+| `contracts/*.schema.json`, `contracts/examples/` (new files only) | The AI service's request/response contracts and OpenAPI description |
 | `README.md` | Install, run, architecture, API, vision-model integration |
 | `REPORT.md` | This report |
 | `data/holdout-dataset/` | Eight held-out synthetic claims (added; no kit file changed) |
@@ -400,6 +402,11 @@ hosted vision model would dominate both latency and cost.
   sound for one instance, not for several writing at once.
 - Reviewer actions require one shared token (`VERICLAIM_REVIEWER_TOKEN`), not user accounts.
 - No audio modality is implemented; the schema and dispatcher already accommodate it.
+- The Python AI service (`ai-service/`) is merged but **not wired** into the Java pipeline: its image
+  endpoint (`/extract/image`, AgentResult) differs from the one the Java adapter calls (`/analyze`),
+  and no vision model is installed. Every figure in this report comes from the Java pipeline with the
+  geometry analyzer. Wiring it means adapting the Java client to the AgentResult contract
+  (`ai-service/JAVA_HANDOFF.md`), then measuring the model's observations on the held-out images.
 
 **Degradation is tested, not assumed.** With the vision service configured but unreachable, the
 router falls back to the geometry analyzer and the claim is decided identically. With no analyzer
