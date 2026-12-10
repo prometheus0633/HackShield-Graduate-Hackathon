@@ -20,7 +20,7 @@ cd backend && mvn test
 ```
 
 That runs the whole suite, including the four supplied synthetic cases and the eight held-out
-cases. Expect `Tests run: 66, Failures: 0`.
+cases. Expect `Tests run: 72, Failures: 0`.
 
 ```bash
 cd backend && mvn spring-boot:run
@@ -287,18 +287,39 @@ it never scores fraud or decides cover, which stays in the Java pipeline. Full d
 ```bash
 cd ai-service && python -m venv .venv && . .venv/bin/activate
 pip install -r requirements-dev.lock
-python -m pytest -q                 # 78 passed, 5 skipped without Tesseract / the Gemini SDK
+python -m pytest -q                 # 94 passed, 5 skipped without Tesseract (99 with it)
 uvicorn app.main:app --port 8000    # GET /health lists what is available
 ```
 
-**Wired into the Java pipeline, off by default.** Set one variable and images go to the service's
-`/extract/image` first:
+**Wired into the Java pipeline, off by default.** One variable turns on all four endpoints:
 
 ```bash
-export VERICLAIM_VISION_SERVICE_URL=http://localhost:8000
-# optional, default 180000 (a CPU-run model can take minutes per image)
-export VERICLAIM_VISION_SERVICE_TIMEOUT_MS=180000
+export VERICLAIM_AI_SERVICE_URL=http://localhost:8000      # VERICLAIM_VISION_SERVICE_URL also works
+# optional, default 330000: the service's guidance for its local CPU profile (300 s model timeout)
+export VERICLAIM_AI_SERVICE_TIMEOUT_MS=330000
 ```
+
+| Endpoint | How the backend uses it |
+| --- | --- |
+| `/extract/image` | **Primary image analyzer.** Its observation becomes the image evidence (mapping below). |
+| `/extract/form` | **Second opinion.** Incident date, type and declared amount compared with the form agent's. |
+| `/extract/document` | **Second opinion.** Repair amount and estimate date compared with the document agent's. |
+| `/analyze/contract` | **Second opinion.** Receives the service's own evidence plus an authoritative `policy_facts` record built from VeriClaim's policy repository, exactly as `JAVA_HANDOFF.md` specifies; its C-01/C-02/C-03 assessments are compared with VeriClaim's, each in the clause's own terms. |
+
+The second opinion is a step of its own in each claim's trace (`ai-service-crosscheck`, visible in
+the portal's *Pipeline trace* tab): points of agreement, disagreements spelled out, conditions the
+service leaves to Java (C-04, C-05 and C-01's damage consistency, by its design), and any endpoint
+that was unavailable. **It never changes a decision**: the handoff states that the service does not
+decide cover or fraud, and a second extractor's disagreement is a reason for a person to look, not
+a vote. The backend's own form and document agents stay the authority. No server file path is ever
+sent: the form goes without its attachment list, files go as uploads.
+
+**Measured on the 12 cases against the real service (no model installed):** every one of the 548
+requests answered HTTP 200; 79 points of agreement and 2 disagreements. Both disagreements are the
+same genuine difference of interpretation, on CLM-SYN-004 and CLM-HOLD-003, which have a repair
+estimate but no photograph: the service counts an estimate as "reasonable evidence of the damage"
+under C-03, VeriClaim requires an image of the damage. Decisions and scores are unchanged
+(4/4 and 8/8).
 
 `ai/VisionServiceDamageAnalyzer` sends the file as multipart and reads the AgentResult. The
 `vehicle_damage` evidence is mapped onto what the pipeline already uses:
@@ -313,9 +334,10 @@ export VERICLAIM_VISION_SERVICE_TIMEOUT_MS=180000
 
 The service measures no damaged area, so `damage_area_ratio` is left out of the evidence rather
 than written as 0. Order of analyzers: AI service, then the older `VERICLAIM_DAMAGE_ANALYZER_URL`
-adapter if set, then the geometry analyzer (vector illustrations only). Successful answers are
-cached by the image's SHA-256, so the evaluation and its 18-run sensitivity sweep call the model
-once per distinct image (measured: 4 calls instead of 674); failures are not cached.
+adapter if set, then the geometry analyzer (vector illustrations only). Answers from all four
+endpoints are cached by a hash of what was sent, so the evaluation and its 18-run sensitivity sweep
+call the model once per distinct image (measured: 4 calls instead of 674). Answers reporting no
+model, a timeout, a provider error, truncated output or a retryable error are not cached.
 
 **Status, stated plainly.**
 
@@ -330,9 +352,12 @@ once per distinct image (measured: 4 calls instead of 674); failures are not cac
   (HOLD-006, HOLD-008) lose their severity-mismatch signal. This shows the model's answer genuinely
   drives the fraud check, so the real model's accuracy must be measured on the held-out images
   before it is switched on.
-- **No vision model is running.** With no provider configured, `/extract/image` returns the file's
-  metadata and `provider_unavailable`, never an invented observation. The local model
-  (`qwen3-vl:2b`, ~1.9 GB) is configured in `ai-service/local-model.env.example` but not installed.
+- **The vision model was run on the AI developer's machine, not here.** Ollama with
+  `qwen3-vl:2b-instruct-q4_K_M` on CPU (`ai-service/LOCAL_MODEL_TEST_REPORT.md`): on six image
+  attempts it answered three times and abstained three times (50% coverage), all three answers on the
+  same left-side illustration, 8.5 to 68.5 s per image. Abstentions are handled as "no answer", so
+  they fall back as above. Its accuracy on the held-out images has not been measured, so every figure
+  in this README comes from the geometry analyzer.
 - It is a prompted general vision-language model, not a trained damage detector; VehiDE is not
   downloaded and no model was trained.
 - The `Dockerfile` has not been built or run yet.
@@ -387,9 +412,9 @@ backend/                      Spring Boot 3.4 / Java 21 backend
     metrics/, evaluation/     Measurement and the experimental protocol
     api/                      REST controllers
   src/main/resources/static/  Built portal (generated by frontend/, committed so the jar is self-contained)
-  src/test/java/              66 tests
+  src/test/java/              72 tests
 frontend/                     React 18 + TypeScript + Vite claims portal (source)
-ai-service/                   Python FastAPI evidence-extraction service (image endpoint wired, off by default)
+ai-service/                   Python FastAPI evidence-extraction service (all four endpoints wired, off by default)
 data/, contracts/             Starter-kit data and contracts (unmodified)
 data/holdout-dataset/         Eight held-out synthetic claims, expectations committed before the first run
 results/                      Generated: decisions, evidence stores, letters, report

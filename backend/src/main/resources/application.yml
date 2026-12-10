@@ -51,10 +51,13 @@ vericlaim:
     damage-analyzer-url: ${VERICLAIM_DAMAGE_ANALYZER_URL:}
     damage-analyzer-timeout-ms: 4000
     # The team's Python AI service (ai-service/), e.g. http://localhost:8000. Blank: not used.
-    # When set, images go to its /extract/image first; if it has no model or fails, the router
-    # falls back to the geometry analyzer (SVG) or sends the image to human review (photos).
-    vision-service-url: ${VERICLAIM_VISION_SERVICE_URL:}
-    vision-service-timeout-ms: ${VERICLAIM_VISION_SERVICE_TIMEOUT_MS:180000}
+    # When set: images go to its /extract/image first (falls back to the geometry analyzer for SVG,
+    # or to human review for photos, if it has no model or fails), and each claim also gets a
+    # second opinion from /extract/form, /extract/document and /analyze/contract, written into the
+    # trace. The second opinion never changes a decision.
+    # VERICLAIM_AI_SERVICE_URL is the preferred name; VERICLAIM_VISION_SERVICE_URL still works.
+    vision-service-url: ${VERICLAIM_AI_SERVICE_URL:${VERICLAIM_VISION_SERVICE_URL:}}
+    vision-service-timeout-ms: ${VERICLAIM_AI_SERVICE_TIMEOUT_MS:${VERICLAIM_VISION_SERVICE_TIMEOUT_MS:330000}}
     llm-url: ${VERICLAIM_LLM_URL:}
     llm-model: ${VERICLAIM_LLM_MODEL:}
   store:

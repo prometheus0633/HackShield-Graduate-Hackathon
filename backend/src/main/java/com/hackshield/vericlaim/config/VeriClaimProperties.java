@@ -224,11 +224,15 @@ public class VeriClaimProperties {
         private int damageAnalyzerTimeoutMs = 4000;
         /**
          * Base URL of the team's Python AI service (ai-service/), e.g. http://localhost:8000. When
-         * set, images go to its /extract/image endpoint first. Blank: not used.
+         * set, images go to its /extract/image endpoint first, and every claim also gets its second
+         * opinion from /extract/form, /extract/document and /analyze/contract. Blank: not used.
          */
         private String visionServiceUrl = "";
-        /** A CPU-run vision model can take minutes per image; the service's own guidance is 180 s. */
-        private int visionServiceTimeoutMs = 180_000;
+        /**
+         * A CPU-run vision model can take minutes per image. The service's guidance for its local CPU
+         * profile (300 s provider timeout, no retries) is a read timeout of at least 330 s.
+         */
+        private int visionServiceTimeoutMs = 330_000;
 
         public String getVisionServiceUrl() {
             return visionServiceUrl;

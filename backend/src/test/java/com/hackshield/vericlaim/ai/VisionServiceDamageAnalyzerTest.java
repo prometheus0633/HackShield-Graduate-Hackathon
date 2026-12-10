@@ -15,8 +15,8 @@ import org.junit.jupiter.api.Test;
  */
 class VisionServiceDamageAnalyzerTest {
 
-    private final VisionServiceDamageAnalyzer analyzer =
-            new VisionServiceDamageAnalyzer(new VeriClaimProperties(), new ObjectMapper());
+    private final VisionServiceDamageAnalyzer analyzer = new VisionServiceDamageAnalyzer(
+            new ObjectMapper(), new AiServiceClient(new VeriClaimProperties(), new ObjectMapper()));
 
     private static String withObservation(String attributes) {
         return """

@@ -2,25 +2,10 @@ package com.hackshield.vericlaim.ai;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.hackshield.vericlaim.config.VeriClaimProperties;
-import java.io.ByteArrayOutputStream;
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.nio.file.Path;
-import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.HexFormat;
 import java.util.Locale;
-import java.util.Map;
-import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 /**
@@ -45,49 +30,34 @@ import org.springframework.stereotype.Component;
  * </ul>
  * The model's confidence is its own, uncalibrated figure; it is recorded as such.
  *
- * <p>Successful answers are cached by the SHA-256 of the image bytes: the evaluation and its
- * sensitivity sweep re-run the same images dozens of times, and a CPU-run model takes up to minutes
- * per image. Failures are not cached, so a service that comes back is used on the next claim.
+ * <p>Transport and caching live in {@link AiServiceClient}: the same image is sent once.
  */
 @Component
 public class VisionServiceDamageAnalyzer implements AiDamageAnalyzer {
 
-    private static final Logger log = LoggerFactory.getLogger(VisionServiceDamageAnalyzer.class);
-    /** The service is stateless and echoes this back; claim context is not needed to describe an image. */
+    /**
+     * The service is stateless and echoes this back. Images are sent under one fixed claim id so that
+     * the same picture is analysed once, whichever claim it belongs to.
+     */
     static final String CLAIM_ID = "vericlaim-image";
 
-    private final VeriClaimProperties properties;
     private final ObjectMapper objectMapper;
-    private final HttpClient httpClient;
-    private final Map<String, DamageAnalysis> cache = new ConcurrentHashMap<>();
-    private static final int CACHE_LIMIT = 1_000;
+    private final AiServiceClient client;
 
-    public VisionServiceDamageAnalyzer(VeriClaimProperties properties, ObjectMapper objectMapper) {
-        this.properties = properties;
+    public VisionServiceDamageAnalyzer(ObjectMapper objectMapper, AiServiceClient client) {
         this.objectMapper = objectMapper;
-        this.httpClient = HttpClient.newBuilder()
-                .connectTimeout(Duration.ofSeconds(5))
-                .build();
-    }
-
-    private String baseUrl() {
-        String url = properties.getAi().getVisionServiceUrl();
-        if (url == null || url.isBlank()) {
-            return null;
-        }
-        url = url.trim();
-        return url.endsWith("/") ? url.substring(0, url.length() - 1) : url;
+        this.client = client;
     }
 
     @Override
     public String name() {
-        String url = baseUrl();
+        String url = client.baseUrl();
         return "vision-service(" + (url == null ? "unconfigured" : url) + ")";
     }
 
     @Override
     public boolean isAvailable() {
-        return baseUrl() != null;
+        return client.isAvailable();
     }
 
     @Override
@@ -105,53 +75,13 @@ public class VisionServiceDamageAnalyzer implements AiDamageAnalyzer {
         if (!isAvailable()) {
             throw new DamageAnalysisException("Service d'IA non configure.", false);
         }
-        String key = contentKey(image);
-        DamageAnalysis cached = key == null ? null : cache.get(key);
-        if (cached != null) {
-            return cached;
-        }
-        String body;
+        JsonNode answer;
         try {
-            String boundary = "vericlaim-" + UUID.randomUUID();
-            byte[] multipart = multipart(boundary, image);
-            HttpRequest request = HttpRequest.newBuilder(URI.create(baseUrl() + "/extract/image"))
-                    .timeout(Duration.ofMillis(properties.getAi().getVisionServiceTimeoutMs()))
-                    .header("Content-Type", "multipart/form-data; boundary=" + boundary)
-                    .header("Accept", "application/json")
-                    .POST(HttpRequest.BodyPublishers.ofByteArray(multipart))
-                    .build();
-            HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
-            if (response.statusCode() / 100 != 2) {
-                throw new DamageAnalysisException("Service d'IA en erreur HTTP " + response.statusCode()
-                        + errorDetail(response.body()), false);
-            }
-            body = response.body();
-        } catch (DamageAnalysisException e) {
-            throw e;
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            throw new DamageAnalysisException("Appel au service d'IA interrompu.", e);
-        } catch (Exception e) {
-            String reason = e.getMessage() == null || e.getMessage().isBlank()
-                    ? e.getClass().getSimpleName() : e.getMessage();
-            log.warn("AI service call failed for {}: {}", image.getFileName(), reason);
-            throw new DamageAnalysisException("Service d'IA injoignable : " + reason, e);
+            answer = client.extractImage(CLAIM_ID, attachmentId(image.getFileName().toString()), image);
+        } catch (AiServiceClient.AiServiceException e) {
+            throw new DamageAnalysisException(e.getMessage(), e);
         }
-        DamageAnalysis analysis = interpret(body);
-        if (key != null && cache.size() < CACHE_LIMIT) {
-            cache.put(key, analysis);
-        }
-        return analysis;
-    }
-
-    private static String contentKey(Path image) {
-        try {
-            byte[] digest = java.security.MessageDigest.getInstance("SHA-256")
-                    .digest(Files.readAllBytes(image));
-            return HexFormat.of().formatHex(digest);
-        } catch (Exception e) {
-            return null;
-        }
+        return interpret(answer.toString());
     }
 
     /** Turns an AgentResult body into a damage analysis, or explains why it cannot. */
@@ -215,41 +145,8 @@ public class VisionServiceDamageAnalyzer implements AiDamageAnalyzer {
         return "unknown".equals(side) || side.isBlank() ? zone : zone + " (" + side + ")";
     }
 
-    private String errorDetail(String body) {
-        try {
-            String message = objectMapper.readTree(body).path("error").path("message").asText("");
-            return message.isBlank() ? "" : " : " + message;
-        } catch (Exception e) {
-            return "";
-        }
-    }
-
-    private static byte[] multipart(String boundary, Path image) throws java.io.IOException {
-        String fileName = image.getFileName().toString();
-        String attachmentId = attachmentId(fileName);
-        ByteArrayOutputStream out = new ByteArrayOutputStream();
-        writeField(out, boundary, "claim_id", CLAIM_ID);
-        writeField(out, boundary, "attachment_id", attachmentId);
-        out.write(("--" + boundary + "\r\n"
-                + "Content-Disposition: form-data; name=\"file\"; filename=\"" + attachmentId + "\"\r\n"
-                + "Content-Type: application/octet-stream\r\n\r\n").getBytes(StandardCharsets.UTF_8));
-        out.write(Files.readAllBytes(image));
-        out.write(("\r\n--" + boundary + "--\r\n").getBytes(StandardCharsets.UTF_8));
-        return out.toByteArray();
-    }
-
-    private static void writeField(ByteArrayOutputStream out, String boundary, String name, String value) {
-        out.writeBytes(("--" + boundary + "\r\n"
-                + "Content-Disposition: form-data; name=\"" + name + "\"\r\n\r\n"
-                + value + "\r\n").getBytes(StandardCharsets.UTF_8));
-    }
-
     /** The service accepts 1-128 ASCII letters, digits, dot, underscore or hyphen. */
     static String attachmentId(String fileName) {
-        String cleaned = fileName.replaceAll("[^A-Za-z0-9._-]", "_");
-        if (cleaned.isEmpty()) {
-            cleaned = "image";
-        }
-        return cleaned.length() > 128 ? cleaned.substring(cleaned.length() - 128) : cleaned;
+        return AiServiceClient.identifier(fileName);
     }
 }

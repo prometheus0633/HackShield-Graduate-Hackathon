@@ -82,6 +82,7 @@ public class ClaimOrchestrator {
     private final MetricsService metrics;
     private final VeriClaimProperties properties;
     private final ExecutorService agentExecutor;
+    private final AiServiceCrossCheck aiServiceCrossCheck;
 
     public ClaimOrchestrator(ClaimIntakeValidator intakeValidator,
                              List<EvidenceAgent> agents,
@@ -98,7 +99,9 @@ public class ClaimOrchestrator {
                              PolicyRepository policyRepository,
                              MetricsService metrics,
                              VeriClaimProperties properties,
-                             ExecutorService agentExecutor) {
+                             ExecutorService agentExecutor,
+                             AiServiceCrossCheck aiServiceCrossCheck) {
+        this.aiServiceCrossCheck = aiServiceCrossCheck;
         this.intakeValidator = intakeValidator;
         this.agents = agents;
         this.imageAgent = imageAgent;
@@ -235,6 +238,13 @@ public class ClaimOrchestrator {
         steps.add(new TraceStep("contract-reasoning", TraceStep.OK, elapsed(stepStart), 1,
                 "Clauses applicables : " + (applicable.isEmpty() ? "aucune" : String.join(", ", applicable)),
                 applicable));
+
+        // ---- Step 7b: second opinion from the Python AI service (trace only, when configured) --
+        TraceStep secondOpinion = aiServiceCrossCheck.run(submission, claimRoot, intake, policy, facts,
+                clauseFindings);
+        if (secondOpinion != null) {
+            steps.add(secondOpinion);
+        }
 
         // ---- Step 8: blind arbitration + citation guard ---------------------------------------
         stepStart = System.nanoTime();

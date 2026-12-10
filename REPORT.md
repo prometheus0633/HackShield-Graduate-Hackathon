@@ -107,7 +107,7 @@ unauthorised dataset is committed.
 | Clause retrieval | IDF-weighted lexical overlap + per-clause predicates | The score ranks and explains; predicates decide |
 | Fraud scoring | 7 weighted rules combined by noisy-OR | Bounded in [0,1] by construction, explainable per signal |
 | Portal | React 18, TypeScript, Vite; no UI library | Every decision is shown with its citations, one click from the evidence; served by the same jar |
-| Tests | JUnit 5, AssertJ, MockMvc — 66 tests | |
+| Tests | JUnit 5, AssertJ, MockMvc — 72 tests | |
 | LLM | Optional, OpenAI-compatible, letter rewriting only | Keeps control flow in code |
 
 ### Image analysis
@@ -156,9 +156,9 @@ implementation and left the kit's specification files untouched.
 
 | Added | Content |
 | --- | --- |
-| `backend/` | 86 Java source files, 13 test classes, 66 tests |
+| `backend/` | 88 Java source files, 16 test classes, 72 tests |
 | `frontend/` | React + TypeScript claims portal, built into the backend jar |
-| `ai-service/` | Python FastAPI evidence-extraction service (forms, documents with OCR, vision-model images, clause retrieval); 83 tests; image endpoint wired to the Java pipeline, off by default |
+| `ai-service/` | Python FastAPI evidence-extraction service (forms, documents with OCR, vision-model images, clause retrieval); 99 tests; all four endpoints wired to the Java pipeline, off by default |
 | `contracts/*.schema.json`, `contracts/examples/` (new files only) | The AI service's request/response contracts and OpenAPI description |
 | `README.md` | Install, run, architecture, API, vision-model integration |
 | `REPORT.md` | This report |
@@ -185,7 +185,7 @@ as bare path strings (`claims.json`) or as objects (`claim.json`), so neither sa
 ## 7. Test cases and experimental protocol
 
 ```bash
-cd backend && mvn test                                     # 66 tests
+cd backend && mvn test                                     # 72 tests
 cd backend && mvn spring-boot:run                          # then:
 curl -X POST "http://localhost:8080/api/evaluation/run?write_artefacts=true" \
      -H "X-Reviewer-Token: $VERICLAIM_REVIEWER_TOKEN"
@@ -230,6 +230,9 @@ startup.
 | `agents/UnwitnessedMarkerTest` | 1 | Markers match whole words only |
 | `BlindArbiterIsolationTest` | 2 | Decision survives deletion of all attachments |
 | `DemoClaimTest` | 1 | The 3-image demo claim end to end |
+| `AiServiceIntegrationTest` | 2 | Backend against a stand-in serving the AI service's own published answers: all four endpoints called with the right payloads, agreement and a disagreement traced, decisions unchanged |
+| `AiServiceUnreachableTest` | 1 | AI service configured but down: decisions unchanged, outage traced |
+| `orchestration/AiServiceCrossCheckTest` | 3 | Clause vocabularies translated, no server path sent, transient answers not cached |
 | `ai/VisionServiceDamageAnalyzerTest` | 9 | AI service answer mapping: its own published example, worst severity, no damage, "cannot tell", unknown severities, confidence clamp, upload naming, off by default |
 | `ExtractionAccuracyTest` | 1 | Field-level exact match, 28 fields |
 
@@ -403,14 +406,17 @@ hosted vision model would dominate both latency and cost.
   sound for one instance, not for several writing at once.
 - Reviewer actions require one shared token (`VERICLAIM_REVIEWER_TOKEN`), not user accounts.
 - No audio modality is implemented; the schema and dispatcher already accommodate it.
-- The Python AI service (`ai-service/`) is wired in: with `VERICLAIM_VISION_SERVICE_URL` set,
-  images go to its `/extract/image` first, and its `vehicle_damage` observation becomes the image
-  evidence (worst part severity; "cannot tell", poor quality or no model fall through to the next
-  analyzer or to a human). It is **off by default and no vision model is installed**, so every
-  figure in this report comes from the geometry analyzer. Tested live against the real service
-  (no model: falls back, all results unchanged) and against a stand-in answering like a model
-  (observation used; a fixed "moderate" answer removes the light-scratch mismatch on HOLD-006 and
-  HOLD-008). The model's accuracy must be measured on the held-out images before it is enabled.
+- The Python AI service (`ai-service/`) is wired in, **off by default** (`VERICLAIM_AI_SERVICE_URL`).
+  Its `/extract/image` is the primary image analyzer: the `vehicle_damage` observation becomes the
+  image evidence (worst part severity; "cannot tell", poor quality or no model fall through to the
+  geometry analyzer or to a human). `/extract/form`, `/extract/document` and `/analyze/contract` give
+  a second opinion recorded in each claim's trace, never a vote on the decision. Against the real
+  service on the 12 cases: 548 requests, all HTTP 200; 79 points of agreement, 2 disagreements, both
+  the same difference of interpretation (an estimate without a photograph satisfies C-03 for the
+  service, not for VeriClaim); scores unchanged. The vision model (`qwen3-vl:2b`, CPU) was run on the
+  AI developer's machine: it answered 3 of 6 image attempts, 8.5–68.5 s each
+  (`ai-service/LOCAL_MODEL_TEST_REPORT.md`). Its accuracy on the held-out images is not measured, so
+  every figure in this report comes from the geometry analyzer.
 
 **Degradation is tested, not assumed.** With the vision service configured but unreachable, the
 router falls back to the geometry analyzer and the claim is decided identically. With no analyzer
