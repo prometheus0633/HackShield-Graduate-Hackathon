@@ -1,0 +1,156 @@
+{
+  "claim_id" : "CLM-HOLD-003",
+  "domain" : "auto",
+  "evidences" : [ {
+    "evidence_id" : "ev-form-attachment-inventory",
+    "source_type" : "form",
+    "source_ref" : "claim.json#/attachments",
+    "claim" : "Le dossier declare 1 piece(s) jointe(s), dont 1 exploitable(s).",
+    "confidence" : 1.0,
+    "attributes" : {
+      "declared_count" : 1,
+      "readable_count" : 1,
+      "missing_count" : 0,
+      "missing_files" : [ ]
+    }
+  }, {
+    "evidence_id" : "ev-form-declared-amount",
+    "source_type" : "form",
+    "source_ref" : "claim.json#/estimated_amount_eur",
+    "claim" : "Le montant estime declare est de 3000 EUR.",
+    "confidence" : 1.0,
+    "attributes" : {
+      "amount_eur" : 3000
+    }
+  }, {
+    "evidence_id" : "ev-form-incident-date",
+    "source_type" : "form",
+    "source_ref" : "claim.json#/incident/date",
+    "claim" : "La date du sinistre declaree est le 2026-10-20.",
+    "confidence" : 1.0,
+    "attributes" : {
+      "incident_date" : "2026-10-20"
+    }
+  }, {
+    "evidence_id" : "ev-form-incident-description",
+    "source_type" : "form",
+    "source_ref" : "claim.json#/incident/description",
+    "claim" : "Description declaree : Hit a bollard while reversing.",
+    "confidence" : 1.0,
+    "attributes" : {
+      "description" : "Hit a bollard while reversing.",
+      "unwitnessed_markers" : [ ],
+      "word_count" : 5
+    }
+  }, {
+    "evidence_id" : "ev-form-incident-type",
+    "source_type" : "form",
+    "source_ref" : "claim.json#/incident/type",
+    "claim" : "Le sinistre est declare comme collision.",
+    "confidence" : 1.0,
+    "attributes" : {
+      "incident_type" : "collision",
+      "required_guarantee" : "collision_damage",
+      "inferred" : false
+    }
+  }, {
+    "evidence_id" : "ev-form-reported-by",
+    "source_type" : "form",
+    "source_ref" : "claim.json#/reported_by",
+    "claim" : "Le dossier est declare par : policyholder.",
+    "confidence" : 1.0,
+    "attributes" : {
+      "reported_by" : "policyholder"
+    }
+  }, {
+    "evidence_id" : "ev-pdf-estimate-amount",
+    "source_type" : "pdf",
+    "source_ref" : "estimate-front-3000.txt#Montant total TTC",
+    "claim" : "Le document indique un montant de 3000 EUR.",
+    "confidence" : 0.99,
+    "attributes" : {
+      "amount_eur" : 3000,
+      "matched_label" : "Montant total TTC"
+    }
+  }, {
+    "evidence_id" : "ev-pdf-estimate-date",
+    "source_type" : "pdf",
+    "source_ref" : "estimate-front-3000.txt#date",
+    "claim" : "Le document est date du 2026-10-22.",
+    "confidence" : 0.95,
+    "attributes" : {
+      "document_date" : "2026-10-22"
+    }
+  }, {
+    "evidence_id" : "ev-pdf-estimate-reference",
+    "source_type" : "pdf",
+    "source_ref" : "estimate-front-3000.txt#Reference",
+    "claim" : "Reference du document : DEV-H08.",
+    "confidence" : 0.97,
+    "attributes" : {
+      "reference" : "DEV-H08"
+    }
+  }, {
+    "evidence_id" : "ev-pdf-estimate-zone",
+    "source_type" : "pdf",
+    "source_ref" : "estimate-front-3000.txt#Zone",
+    "claim" : "Zone de reparation indiquee : pare-chocs avant",
+    "confidence" : 0.92,
+    "attributes" : {
+      "zone" : "pare-chocs avant"
+    }
+  }, {
+    "evidence_id" : "ev-policy-coverage-status",
+    "source_type" : "contract",
+    "source_ref" : "policies.json#POL-HOLD-001/coverage",
+    "claim" : "La garantie collision_damage est presente au contrat POL-HOLD-001.",
+    "confidence" : 1.0,
+    "attributes" : {
+      "policy_id" : "POL-HOLD-001",
+      "product" : "auto-premium",
+      "coverage" : [ "collision_damage", "theft", "glass" ],
+      "required_guarantee" : "collision_damage",
+      "guarantee_present" : true
+    }
+  }, {
+    "evidence_id" : "ev-policy-deductible",
+    "source_type" : "contract",
+    "source_ref" : "policies.json#POL-HOLD-001/deductible_eur",
+    "claim" : "La franchise prevue au contrat est de 400 EUR.",
+    "confidence" : 1.0,
+    "attributes" : {
+      "deductible_eur" : 400
+    }
+  }, {
+    "evidence_id" : "ev-policy-period",
+    "source_type" : "contract",
+    "source_ref" : "policies.json#POL-HOLD-001/effective",
+    "claim" : "Le contrat est actif a la date du sinistre (2026-01-01 au 2026-12-31).",
+    "confidence" : 1.0,
+    "attributes" : {
+      "effective_from" : "2026-01-01",
+      "effective_to" : "2026-12-31",
+      "active_at_incident" : true,
+      "days_since_effective" : 292
+    }
+  } ],
+  "fraud" : {
+    "score" : 0.208,
+    "signals" : [ "Dommage non verifiable (poids 0.10) : Aucune image exploitable pour corroborer un dommage de collision. Ce signal traduit une incertitude, pas une suspicion." ],
+    "signal_details" : [ {
+      "signal_id" : "UNVERIFIABLE_DAMAGE",
+      "label" : "Dommage non verifiable",
+      "weight" : 0.1,
+      "evidence_refs" : [ "ev-form-attachment-inventory" ],
+      "rationale" : "Aucune image exploitable pour corroborer un dommage de collision. Ce signal traduit une incertitude, pas une suspicion."
+    } ],
+    "risk" : "unknown",
+    "assessable" : false,
+    "assessability_note" : "Risque non evaluable : preuve visuelle du dommage (clause C-03). Une piece manquante n'est pas un indice de fraude."
+  },
+  "consistency" : {
+    "status" : "ambiguous",
+    "issues" : [ "Preuves requises absentes pour instruire une indemnisation : preuve visuelle du dommage (clause C-03)." ],
+    "material_contradiction" : false
+  }
+}

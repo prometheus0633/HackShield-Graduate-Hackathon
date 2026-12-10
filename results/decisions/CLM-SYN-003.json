@@ -52,7 +52,7 @@
     "supporting_evidence" : [ ],
     "snippet" : "Mechanical failure without an insured collision is excluded from `collision_damage` coverage."
   } ],
-  "letter_draft" : "Objet : votre dossier de sinistre CLM-SYN-003\nDate : 2026-12-09\n\nMadame, Monsieur,\n\nVotre dossier fait l'objet d'un examen complementaire par l'un de nos gestionnaires.\n\nCertains elements transmis demandent une verification avant toute decision : il\ns'agit d'une etape d'instruction habituelle et non d'une conclusion sur votre\ndeclaration. Nous reviendrons vers vous des que cet examen sera termine.\n\nNous restons a votre disposition pour tout complement d'information.\n\nVeuillez agreer, Madame, Monsieur, l'expression de nos salutations distinguees.\n\nLe service indemnisation\n---\nReference de traitement : CLM-SYN-003\nPreuves citees : ev-form-incident-type, ev-policy-coverage-status, ev-pdf-estimate-date, ev-form-incident-date, ev-form-declared-amount, ev-pdf-estimate-amount, ev-image-left-side-damage, ev-form-incident-description, C-01, C-04\nDocument genere automatiquement par VeriClaim et soumis a validation humaine.",
+  "letter_draft" : "Objet : votre dossier de sinistre CLM-SYN-003\nDate : 2026-12-10\n\nMadame, Monsieur,\n\nVotre dossier fait l'objet d'un examen complementaire par l'un de nos gestionnaires.\n\nCertains elements transmis demandent une verification avant toute decision : il\ns'agit d'une etape d'instruction habituelle et non d'une conclusion sur votre\ndeclaration. Nous reviendrons vers vous des que cet examen sera termine.\n\nNous restons a votre disposition pour tout complement d'information.\n\nVeuillez agreer, Madame, Monsieur, l'expression de nos salutations distinguees.\n\nLe service indemnisation\n---\nReference de traitement : CLM-SYN-003\nPreuves citees : ev-form-incident-type, ev-policy-coverage-status, ev-pdf-estimate-date, ev-form-incident-date, ev-form-declared-amount, ev-pdf-estimate-amount, ev-image-left-side-damage, ev-form-incident-description, C-01, C-04\nDocument genere automatiquement par VeriClaim et soumis a validation humaine.",
   "trace" : {
     "claim_id" : "CLM-SYN-003",
     "steps" : [ {
@@ -72,7 +72,7 @@
     }, {
       "step" : "agent:document-agent",
       "status" : "ok",
-      "duration_ms" : 0,
+      "duration_ms" : 1,
       "attempts" : 1,
       "detail" : "4 champ(s) documentaire(s) extrait(s) de 1 document(s).",
       "produced_evidence" : [ "ev-pdf-estimate-amount", "ev-pdf-estimate-date", "ev-pdf-estimate-reference", "ev-pdf-estimate-zone" ]
@@ -86,7 +86,7 @@
     }, {
       "step" : "agent:image-agent",
       "status" : "ok",
-      "duration_ms" : 3,
+      "duration_ms" : 6,
       "attempts" : 1,
       "detail" : "1 image(s) analysee(s) par svg-geometry-analyzer/1.0.",
       "produced_evidence" : [ "ev-image-left-side-damage" ]
@@ -100,7 +100,7 @@
     }, {
       "step" : "evidence-store",
       "status" : "ok",
-      "duration_ms" : 1,
+      "duration_ms" : 2,
       "attempts" : 1,
       "detail" : "EvidenceStore conforme ; 14 preuve(s) retenue(s).",
       "produced_evidence" : [ "ev-form-attachment-inventory", "ev-form-declared-amount", "ev-form-incident-date", "ev-form-incident-description", "ev-form-incident-type", "ev-form-reported-by", "ev-pdf-estimate-amount", "ev-pdf-estimate-date", "ev-pdf-estimate-reference", "ev-pdf-estimate-zone", "ev-image-left-side-damage", "ev-policy-coverage-status", "ev-policy-deductible", "ev-policy-period" ]
@@ -140,7 +140,7 @@
       "detail" : "Lettre generee a partir du modele deterministe (aucun LLM configure).",
       "produced_evidence" : [ ]
     } ],
-    "total_duration_ms" : 10,
+    "total_duration_ms" : 14,
     "llm_used" : false,
     "damage_analyzer" : "svg-geometry-analyzer/1.0",
     "schema_violations" : 0,

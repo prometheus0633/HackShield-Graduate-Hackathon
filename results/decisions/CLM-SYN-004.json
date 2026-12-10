@@ -53,7 +53,7 @@
     "supporting_evidence" : [ ],
     "snippet" : "Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event."
   } ],
-  "letter_draft" : "Objet : votre dossier de sinistre CLM-SYN-004\nDate : 2026-12-09\n\nMadame, Monsieur,\n\nApres analyse des pieces de votre dossier, nous ne sommes pas en mesure de prendre\nen charge le sinistre declare.\n\nMotif : Panne mecanique declaree sans collision assuree. La clause C-02 exclut ce dommage de la garantie dommages collision : le sinistre n'est pas couvert.\n\nVous pouvez nous transmettre tout element complementaire susceptible de modifier\ncette analyse, ou demander un reexamen de votre dossier.\n\nNous restons a votre disposition pour tout complement d'information.\n\nVeuillez agreer, Madame, Monsieur, l'expression de nos salutations distinguees.\n\nLe service indemnisation\n---\nReference de traitement : CLM-SYN-004\nPreuves citees : ev-form-incident-type, ev-policy-coverage-status, C-02\nDocument genere automatiquement par VeriClaim et soumis a validation humaine.",
+  "letter_draft" : "Objet : votre dossier de sinistre CLM-SYN-004\nDate : 2026-12-10\n\nMadame, Monsieur,\n\nApres analyse des pieces de votre dossier, nous ne sommes pas en mesure de prendre\nen charge le sinistre declare.\n\nMotif : Panne mecanique declaree sans collision assuree. La clause C-02 exclut ce dommage de la garantie dommages collision : le sinistre n'est pas couvert.\n\nVous pouvez nous transmettre tout element complementaire susceptible de modifier\ncette analyse, ou demander un reexamen de votre dossier.\n\nNous restons a votre disposition pour tout complement d'information.\n\nVeuillez agreer, Madame, Monsieur, l'expression de nos salutations distinguees.\n\nLe service indemnisation\n---\nReference de traitement : CLM-SYN-004\nPreuves citees : ev-form-incident-type, ev-policy-coverage-status, C-02\nDocument genere automatiquement par VeriClaim et soumis a validation humaine.",
   "trace" : {
     "claim_id" : "CLM-SYN-004",
     "steps" : [ {
@@ -73,7 +73,7 @@
     }, {
       "step" : "agent:document-agent",
       "status" : "ok",
-      "duration_ms" : 1,
+      "duration_ms" : 0,
       "attempts" : 1,
       "detail" : "4 champ(s) documentaire(s) extrait(s) de 1 document(s).",
       "produced_evidence" : [ "ev-pdf-estimate-amount", "ev-pdf-estimate-date", "ev-pdf-estimate-reference", "ev-pdf-estimate-zone" ]

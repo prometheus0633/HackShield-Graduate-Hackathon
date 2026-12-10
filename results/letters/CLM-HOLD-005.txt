@@ -1,0 +1,22 @@
+Objet : votre dossier de sinistre CLM-HOLD-005
+Date : 2026-12-10
+
+Madame, Monsieur,
+
+Votre dossier ne peut pas etre instruit en l'etat et a ete transmis a un
+gestionnaire.
+
+La garantie theft figure au contrat, mais le libelle contractuel ne contient aucune clause qui en fixe les conditions. Aucune decision automatique n'est possible : le dossier est confie a un gestionnaire.
+
+Des que les elements manquants nous seront parvenus, l'instruction reprendra son
+cours normal.
+
+Nous restons a votre disposition pour tout complement d'information.
+
+Veuillez agreer, Madame, Monsieur, l'expression de nos salutations distinguees.
+
+Le service indemnisation
+---
+Reference de traitement : CLM-HOLD-005
+Preuves citees : ev-form-incident-type, ev-policy-coverage-status, ev-form-attachment-inventory, C-03
+Document genere automatiquement par VeriClaim et soumis a validation humaine.
