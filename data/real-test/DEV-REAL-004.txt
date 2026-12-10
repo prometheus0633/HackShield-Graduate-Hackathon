@@ -1,0 +1,6 @@
+DEVIS DE REPARATION (test)
+Reference: DEV-REAL-004
+Vehicule: Toyota Camry
+Zone: portieres avant et arriere droites, aile arriere droite
+Montant total TTC: 4800 EUR
+Date du devis: 2026-12-02

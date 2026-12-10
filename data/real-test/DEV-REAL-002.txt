@@ -1,0 +1,6 @@
+DEVIS DE REPARATION (test)
+Reference: DEV-REAL-002
+Vehicule: Toyota RAV4
+Zone: capot et pare-brise
+Montant total TTC: 3400 EUR
+Date du devis: 2026-11-24

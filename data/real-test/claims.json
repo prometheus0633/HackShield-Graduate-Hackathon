@@ -1,0 +1,38 @@
+[
+  {
+    "claim_id": "CLM-REAL-001",
+    "policy_id": "POL-SYN-AUTO-001",
+    "declared_at": "2026-11-21T10:00:00Z",
+    "incident": { "date": "2026-11-20", "type": "collision", "description": "Front-right collision with another vehicle at an intersection; bumper torn off, wing and hood crushed." },
+    "estimated_amount_eur": 6800,
+    "attachments": ["../real-test/collision-altima.jpg", "../real-test/DEV-REAL-001.txt"],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-REAL-002",
+    "policy_id": "POL-HOLD-001",
+    "declared_at": "2026-11-24T08:30:00Z",
+    "incident": { "date": "2026-11-23", "type": "collision", "description": "Hit a deer on a rural road at dusk; hood dented and windscreen shattered." },
+    "estimated_amount_eur": 3400,
+    "attachments": ["../real-test/deer-front-rav4.jpg", "../real-test/DEV-REAL-002.txt"],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-REAL-003",
+    "policy_id": "POL-SYN-AUTO-001",
+    "declared_at": "2026-11-27T18:00:00Z",
+    "incident": { "date": "2026-11-26", "type": "collision", "description": "Severe right-side impact: both right doors, front wing and sill caved in, mirror broken." },
+    "estimated_amount_eur": 7600,
+    "attachments": ["../real-test/mirror-bmw.jpg", "../real-test/DEV-REAL-003.txt"],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-REAL-004",
+    "policy_id": "POL-SYN-AUTO-002",
+    "declared_at": "2026-12-02T09:00:00Z",
+    "incident": { "date": "2026-12-01", "type": "collision", "description": "Long scrape along the whole right side against a pole in a car park; both right doors and rear wing dented." },
+    "estimated_amount_eur": 4800,
+    "attachments": ["../real-test/undamaged-camry.jpg", "../real-test/DEV-REAL-004.txt"],
+    "reported_by": "policyholder"
+  }
+]

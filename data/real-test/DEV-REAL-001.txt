@@ -1,0 +1,6 @@
+DEVIS DE REPARATION (test)
+Reference: DEV-REAL-001
+Vehicule: Nissan Altima
+Zone: pare-chocs avant, aile avant droite, capot, phare avant droit
+Montant total TTC: 6800 EUR
+Date du devis: 2026-11-21

@@ -21,6 +21,7 @@ class OllamaProvider(Provider):
                     "num_predict": self.settings.ollama_num_predict,
                     "num_thread": self.settings.ollama_num_thread,
                     "temperature": self.settings.ollama_temperature,
+                    "repeat_penalty": self.settings.ollama_repeat_penalty,
                 },
                 "messages": [{"role": "system", "content": system}, user],
             },

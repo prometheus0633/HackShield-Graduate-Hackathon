@@ -175,6 +175,7 @@ def test_ollama_transport(settings):
             "num_predict": 768,
             "num_thread": 4,
             "temperature": 0,
+            "repeat_penalty": 1.15,
         }
         return httpx.Response(
             200,

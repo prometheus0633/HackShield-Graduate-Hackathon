@@ -21,6 +21,9 @@ class Settings(BaseSettings):
     ollama_num_predict: int = Field(768, ge=64, le=4096)
     ollama_num_thread: int = Field(4, ge=1, le=64)
     ollama_temperature: float = Field(0, ge=0, le=2, allow_inf_nan=False)
+    # Small vision models at temperature 0 can loop on busy photos, repeating one JSON item until
+    # num_predict truncates the answer; a mild penalty lets them finish.
+    ollama_repeat_penalty: float = Field(1.15, ge=1, le=2, allow_inf_nan=False)
     ollama_keep_alive: str = Field("5m", pattern=r"^(?:0|[0-9]+[smh])$")
     embedding_model: str = ""
     contract_data_dir: Path = REPO_ROOT / "data/synthetic-dataset/contracts"

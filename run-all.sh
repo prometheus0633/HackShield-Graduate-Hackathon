@@ -21,6 +21,11 @@ AI_HOST="${AI_HOST:-127.0.0.1}"
 BACKEND_PORT="${BACKEND_PORT:-8080}"
 TOKEN="${VERICLAIM_REVIEWER_TOKEN:-demo-token-123}"
 MODEL="qwen3-vl:2b-instruct-q4_K_M"
+# The local profile names the vision model actually in use; follow it so a model switch needs one edit.
+if [[ -f "$AI_DIR/.env.local" ]]; then
+  LOCAL_MODEL="$(sed -n 's/^VISION_MODEL=//p' "$AI_DIR/.env.local" | tail -n 1)"
+  [[ -n "$LOCAL_MODEL" ]] && MODEL="$LOCAL_MODEL"
+fi
 OLLAMA_URL="http://127.0.0.1:11434"
 
 USE_AI=1
