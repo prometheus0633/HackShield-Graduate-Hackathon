@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../api/client';
 import type { Decision, ProcessedClaim } from '../api/types';
 import { CitedText } from '../components/CitedText';
-import { Card, DecisionBadge, Empty, ErrorNotice, Loading, RiskBadge, RouteBadge, Spinner, Stat } from '../components/ui';
+import { Card, DecisionBadge, Empty, ErrorNotice, Loading, RiskBadge, RouteBadge, Spinner, Stat, StatStrip } from '../components/ui';
 import { usePortal } from '../components/Layout';
 import { decisionLabel, errorMessage, eur, pct } from '../lib/format';
 import { useAsync } from '../lib/useAsync';
@@ -101,15 +101,17 @@ export function ReviewPage() {
       </div>
 
       <div className="stack" style={{ marginTop: 16 }}>
-        <div className="grid-3">
-          <Stat label="Claims reviewed" value={agreement.data?.reviewed ?? '—'} note={agreement.data ? `of ${agreement.data.total_claims} processed` : undefined} />
-          <Stat label="Agreed with the machine" value={agreement.data?.agreements ?? '—'} />
+        <StatStrip>
+          <Stat icon="user-check" label="Claims reviewed" value={agreement.data?.reviewed ?? '—'} note={agreement.data ? `of ${agreement.data.total_claims} processed` : undefined} />
+          <Stat icon="check" tone="purple" label="Agreed with the machine" value={agreement.data?.agreements ?? '—'} />
           <Stat
+            icon="target"
+            tone="amber"
             label="Agreement rate"
             value={agreement.data && agreement.data.reviewed > 0 ? pct(agreement.data.agreement_rate) : '—'}
             note="Measures how often a person confirms the machine's decision"
           />
-        </div>
+        </StatStrip>
         <Card title="Recorded reviews">
           {!reviews.data || reviews.data.length === 0 ? (
             <Empty title="No review recorded yet" />

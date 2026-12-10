@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { Decision, FraudRisk, Route } from '../api/types';
 import { decisionLabel, num, riskLabel, routeLabel } from '../lib/format';
+import { Icon, type IconName } from './Icon';
 
 const decisionTone: Record<Decision, string> = { covered: 'green', not_covered: 'grey', undetermined: 'amber' };
 const routeTone: Record<Route, string> = { automatic: 'blue', human_review: 'amber', fraud_review: 'red' };
@@ -40,14 +41,26 @@ export function Card({ title, hint, actions, children, pad }: { title?: ReactNod
   );
 }
 
-export function Stat({ label, value, note, good }: { label: string; value: ReactNode; note?: ReactNode; good?: boolean }) {
+export function Stat({ label, value, note, good, icon, tone }: { label: string; value: ReactNode; note?: ReactNode; good?: boolean; icon?: IconName; tone?: 'green' | 'purple' | 'amber' }) {
   return (
-    <div className="card stat">
-      <div className="stat-label">{label}</div>
-      <div className={`stat-value${good ? ' good' : ''}`}>{value}</div>
-      {note && <div className="stat-note">{note}</div>}
+    <div className="stat">
+      {icon && (
+        <div className={`stat-icon${tone && tone !== 'green' ? ` ${tone}` : ''}`}>
+          <Icon name={icon} size={30} strokeWidth={1.6} />
+        </div>
+      )}
+      <div style={{ minWidth: 0 }}>
+        <div className="stat-label">{label}</div>
+        <div className={`stat-value${good ? ' good' : ''}`}>{value}</div>
+        {note && <div className="stat-note">{note}</div>}
+      </div>
     </div>
   );
+}
+
+/** One card holding several metrics side by side, split by thin rules. */
+export function StatStrip({ children }: { children: ReactNode }) {
+  return <section className="card stat-strip">{children}</section>;
 }
 
 export function Loading({ label = 'Loading…' }: { label?: string }) {
