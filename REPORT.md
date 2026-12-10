@@ -15,7 +15,7 @@
 | Member 2 | *(filled in the submitted PDF — AI / vision)* |
 | Repository | https://github.com/prometheus0633/HackShield-Graduate-Hackathon |
 | Branch | `BRANCH_SQUAD_2_agents` |
-| Commit evaluated | `2571cbb` (the commit this report's figures were measured on; later commits touch documentation only) |
+| Commit evaluated | `86075d4` (the code the figures in `results/` were regenerated on; later commits add the separate AI service and documentation only) |
 
 ## 2. Project description
 
@@ -198,7 +198,7 @@ organisers' file, read at runtime, never a restatement in our test sources.
 The four supplied cases are the **development set**: the rules were written against them. To measure
 generalisation, eight further synthetic claims (`data/holdout-dataset/`) were written from the
 contract wording, with their expected results and a one-line rationale each, and **committed before
-the pipeline was first run on them** (git commit `b67358f`, then the first run in `6781889`). They
+the pipeline was first run on them** (git commit `0c8a83d`, then the first run in `595e556`). They
 are scored apart and never merged into the development figures. A `null` expectation (one risk band
 the contract does not determine) is not scored. Finally, a sensitivity sweep re-runs all 12 cases
 with each fraud weight ×0.75 and ×1.25 and each risk threshold ±0.05, one at a time, and lists every
