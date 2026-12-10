@@ -24,11 +24,14 @@ public class ClaimService {
     private final ClaimOrchestrator orchestrator;
     private final ClaimRepository claimRepository;
     private final SyntheticCaseRepository syntheticCases;
+    private final com.hackshield.vericlaim.store.ClaimJournal journal;
     /** Where each processed claim's files were resolved from, so its attachments can be served back. */
     private final Map<String, Path> claimRoots = new ConcurrentHashMap<>();
 
     public ClaimService(ClaimOrchestrator orchestrator, ClaimRepository claimRepository,
-                        SyntheticCaseRepository syntheticCases) {
+                        SyntheticCaseRepository syntheticCases,
+                        com.hackshield.vericlaim.store.ClaimJournal journal) {
+        this.journal = journal;
         this.orchestrator = orchestrator;
         this.claimRepository = claimRepository;
         this.syntheticCases = syntheticCases;
@@ -40,6 +43,22 @@ public class ClaimService {
     }
 
     public ProcessedClaim submit(ClaimSubmission submission, Path claimRoot) {
+        ProcessedClaim processed = store(submission, claimRoot);
+        journal.recordSubmission(submission, claimRoot);
+        return processed;
+    }
+
+    /** Rebuilds a journaled claim at startup: same pipeline, not journaled a second time. */
+    public ProcessedClaim restore(ClaimSubmission submission, Path claimRoot) {
+        return store(submission, claimRoot);
+    }
+
+    /** Restores a journaled review at startup. */
+    public void restoreReview(HumanReview review) {
+        claimRepository.saveReview(review);
+    }
+
+    private ProcessedClaim store(ClaimSubmission submission, Path claimRoot) {
         ProcessedClaim processed = orchestrator.process(submission, claimRoot);
         claimRepository.save(processed);
         if (processed.claimId() != null && claimRoot != null) {
@@ -97,6 +116,7 @@ public class ClaimService {
                 rationale, OffsetDateTime.now(), machineDecision,
                 machineDecision == humanDecision);
         claimRepository.saveReview(review);
+        journal.recordReview(review);
         return review;
     }
 

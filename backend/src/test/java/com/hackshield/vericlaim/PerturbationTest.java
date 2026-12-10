@@ -165,4 +165,34 @@ class PerturbationTest {
         assertThat(processed.decision().citations()).isNotEmpty();
         assertThat(processed.decision().explanation()).containsIgnoringCase("vigueur");
     }
+
+    @Test
+    @DisplayName("A real photograph (JPEG) with no vision model connected goes to a human, never 'no damage'")
+    void photographWithoutVisionModelForcesReview() throws Exception {
+        java.nio.file.Path photo = java.nio.file.Path.of("../data/sample-claim/perturbation-photo.jpg")
+                .toAbsolutePath().normalize();
+        // A minimal JPEG: start-of-image, a JFIF header, end-of-image. Its content is irrelevant:
+        // the built-in analyzer reads vector drawings only, so it must decline any raster photo.
+        java.nio.file.Files.write(photo, new byte[] {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, (byte) 0xE0,
+                0x00, 0x10, 'J', 'F', 'I', 'F', 0x00, 0x01, 0x01, 0x00, 0x00, 0x01, 0x00, 0x01, 0x00, 0x00,
+                (byte) 0xFF, (byte) 0xD9});
+        try {
+            ClaimSubmission submission = new ClaimSubmission(
+                    "CLM-PERT-PHOTO", "auto", "POL-SYN-AUTO-001", null,
+                    new Incident(LocalDate.of(2026, 11, 17), "collision", "Choc lateral.", null, 1850),
+                    1850,
+                    List.of(new Attachment("image", "../sample-claim/perturbation-photo.jpg"),
+                            new Attachment("pdf", "../sample-claim/repair-estimate.txt")),
+                    "policyholder", null);
+
+            ProcessedClaim processed = claimService.submit(submission);
+
+            assertThat(processed.decision().route().isHuman()).isTrue();
+            assertThat(processed.decision().decision().value()).isNotEqualTo("covered");
+            assertThat(processed.evidenceStore().byModality(
+                    com.hackshield.vericlaim.domain.SourceType.IMAGE)).isEmpty();
+        } finally {
+            java.nio.file.Files.deleteIfExists(photo);
+        }
+    }
 }

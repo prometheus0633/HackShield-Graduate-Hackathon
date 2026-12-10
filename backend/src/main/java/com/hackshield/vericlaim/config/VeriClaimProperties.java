@@ -14,6 +14,45 @@ public class VeriClaimProperties {
     private final Ai ai = new Ai();
     private final Cost cost = new Cost();
     private final Decision decision = new Decision();
+    private final Store store = new Store();
+    private final Security security = new Security();
+
+    public Store getStore() {
+        return store;
+    }
+
+    public Security getSecurity() {
+        return security;
+    }
+
+    public static class Store {
+        /** Where claims and reviews are journaled; "none" or blank keeps them in memory only. */
+        private String dir = "var";
+
+        public String getDir() {
+            return dir;
+        }
+
+        public void setDir(String dir) {
+            this.dir = dir;
+        }
+    }
+
+    public static class Security {
+        /**
+         * Token a reviewer must present to record verdicts, reset counters or write artefacts.
+         * Blank: a random token is generated at startup and printed in the log.
+         */
+        private String reviewerToken = "";
+
+        public String getReviewerToken() {
+            return reviewerToken;
+        }
+
+        public void setReviewerToken(String reviewerToken) {
+            this.reviewerToken = reviewerToken;
+        }
+    }
 
     public Data getData() {
         return data;

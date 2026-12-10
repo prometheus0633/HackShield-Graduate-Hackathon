@@ -117,7 +117,10 @@ public class HttpDamageAnalyzer implements AiDamageAnalyzer {
             throw new DamageAnalysisException("Appel au service de vision interrompu.", e);
         } catch (Exception e) {
             log.warn("Vision service call failed for {}: {}", image.getFileName(), e.toString());
-            throw new DamageAnalysisException("Service de vision injoignable : " + e.getMessage(), e);
+            // Some network exceptions carry no message (a refused connection, for one): name the type.
+            String reason = e.getMessage() == null || e.getMessage().isBlank()
+                    ? e.getClass().getSimpleName() : e.getMessage();
+            throw new DamageAnalysisException("Service de vision injoignable : " + reason, e);
         }
     }
 

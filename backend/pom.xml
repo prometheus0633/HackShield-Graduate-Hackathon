@@ -69,6 +69,12 @@
         <artifactId>maven-surefire-plugin</artifactId>
         <configuration>
           <argLine>-Xshare:off</argLine>
+          <systemPropertyVariables>
+            <!-- Tests keep claims in memory: no journal written, none replayed. -->
+            <vericlaim.store.dir>none</vericlaim.store.dir>
+            <!-- A fixed token for the suite only; real runs read VERICLAIM_REVIEWER_TOKEN. -->
+            <vericlaim.security.reviewer-token>test-reviewer-token</vericlaim.security.reviewer-token>
+          </systemPropertyVariables>
         </configuration>
       </plugin>
     </plugins>

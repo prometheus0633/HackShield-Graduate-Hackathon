@@ -22,3 +22,6 @@ backend/target/
 frontend/node_modules/
 frontend/dist/
 frontend/*.tsbuildinfo
+
+# Claim journal written by the backend at runtime
+backend/var/
