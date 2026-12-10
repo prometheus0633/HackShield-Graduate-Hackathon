@@ -1,0 +1,265 @@
+{
+  "claim_id": "CLM-SYN-001",
+  "contract_id": "auto-policy-synthetic",
+  "evidence_store": {
+    "claim_id": "CLM-SYN-001",
+    "domain": "auto",
+    "evidences": [
+      {
+        "evidence_id": "ev-ee2aca4cfd5394e970269c349cfa71c9",
+        "source_type": "form",
+        "source_ref": "claim.json#/incident",
+        "claim": "The declaration records the following incident facts; the event is not verified.",
+        "confidence": 1.0,
+        "attributes": {
+          "evidence_type": "incident",
+          "incident_date": "2026-11-17",
+          "incident_type": "collision",
+          "description": "Lateral impact while parking.",
+          "original_declaration": {
+            "claim_id": "CLM-SYN-001",
+            "policy_id": "POL-SYN-AUTO-001",
+            "incident": {
+              "date": "2026-11-17",
+              "type": "collision",
+              "description": "Lateral impact while parking."
+            },
+            "estimated_amount_eur": 1850,
+            "attachments": [
+              "../sample-claim/damage-left-side.svg",
+              "../sample-claim/repair-estimate.txt"
+            ],
+            "reported_by": "policyholder"
+          },
+          "inferred": false,
+          "provenance": {
+            "extraction_method": "deterministic",
+            "inference_timestamp": "2026-12-10T12:54:36.600299+00:00",
+            "confidence_method": "extraction_reliability"
+          }
+        }
+      },
+      {
+        "evidence_id": "ev-9aff1dfe8629f037dc750088fbda5c74",
+        "source_type": "form",
+        "source_ref": "claim.json#/estimated_amount_eur",
+        "claim": "The claimant declares an estimated EUR amount.",
+        "confidence": 1.0,
+        "attributes": {
+          "evidence_type": "declared_amount",
+          "declared_amount_eur": 1850.0,
+          "provenance": {
+            "extraction_method": "deterministic",
+            "inference_timestamp": "2026-12-10T12:54:36.600555+00:00",
+            "confidence_method": "extraction_reliability"
+          }
+        }
+      },
+      {
+        "evidence_id": "ev-f0a9d3e151aefb784524e7111469be8a",
+        "source_type": "form",
+        "source_ref": "claim.json#/policy_id",
+        "claim": "The claimant references this policy; Java must verify it.",
+        "confidence": 1.0,
+        "attributes": {
+          "evidence_type": "policy_reference",
+          "policy_id": "POL-SYN-AUTO-001",
+          "authoritative": false,
+          "provenance": {
+            "extraction_method": "deterministic",
+            "inference_timestamp": "2026-12-10T12:54:36.600602+00:00",
+            "confidence_method": "extraction_reliability"
+          }
+        }
+      },
+      {
+        "evidence_id": "ev-7ca37428b40ef9b0ce2a55ab90575df0",
+        "source_type": "image",
+        "source_ref": "att-001",
+        "claim": "Image metadata and hashes were calculated from the uploaded file.",
+        "confidence": 1.0,
+        "attributes": {
+          "evidence_type": "image_metadata",
+          "sha256": "929b7e6954c199efb48750dcf1e7647bdae9b2548c187259484a5d45bfef484b",
+          "perceptual_hash": "b9b7860d33356cc2",
+          "hash_algorithm": "phash-64",
+          "image_width": 1200,
+          "image_height": 700,
+          "processed_width": 1200,
+          "processed_height": 700,
+          "original_format": "svg",
+          "image_quality": "acceptable",
+          "blur_laplacian_variance": 883.2392595238096,
+          "provenance": {
+            "extraction_method": "deterministic",
+            "inference_timestamp": "2026-12-10T12:54:36.871129+00:00",
+            "confidence_method": "extraction_reliability",
+            "source_attachment_id": "att-001"
+          }
+        }
+      },
+      {
+        "evidence_id": "ev-81ec43b86d5cee0bd7ea0032301cfa9e",
+        "source_type": "pdf",
+        "source_ref": "att-002#page=1&L2",
+        "claim": "The document states: Reference: DEV-001",
+        "confidence": 1.0,
+        "attributes": {
+          "evidence_type": "document_metadata",
+          "document_type": "repair_estimate",
+          "original_format": "txt",
+          "sha256": "92a028d4da969c13fe7f24b2880703983c80af3da35ef5ca4f0f78f84ccfa191",
+          "estimate_reference": "DEV-001",
+          "document_date": null,
+          "garage": null,
+          "quote": "Reference: DEV-001",
+          "provenance": {
+            "extraction_method": "text",
+            "inference_timestamp": "2026-12-10T12:54:36.881580+00:00",
+            "confidence_method": "extraction_reliability",
+            "source_attachment_id": "att-002",
+            "page": 1,
+            "line": 2,
+            "file_sha256": "92a028d4da969c13fe7f24b2880703983c80af3da35ef5ca4f0f78f84ccfa191",
+            "model": null
+          }
+        }
+      },
+      {
+        "evidence_id": "ev-c21c028bb3bf341b76a33356edd29c2f",
+        "source_type": "pdf",
+        "source_ref": "att-002#page=1&L3",
+        "claim": "The document states: Vehicule: modele fictif VC-01",
+        "confidence": 1.0,
+        "attributes": {
+          "evidence_type": "vehicle_identity",
+          "vehicle_model": "modele fictif VC-01",
+          "vin": null,
+          "registration": null,
+          "quote": "Vehicule: modele fictif VC-01",
+          "provenance": {
+            "extraction_method": "text",
+            "inference_timestamp": "2026-12-10T12:54:36.881872+00:00",
+            "confidence_method": "extraction_reliability",
+            "source_attachment_id": "att-002",
+            "page": 1,
+            "line": 3,
+            "file_sha256": "92a028d4da969c13fe7f24b2880703983c80af3da35ef5ca4f0f78f84ccfa191",
+            "model": null
+          }
+        }
+      },
+      {
+        "evidence_id": "ev-523f4963e0853a2949e2f3076773a7a4",
+        "source_type": "pdf",
+        "source_ref": "att-002#page=1&L4",
+        "claim": "The document states: Zone: aile avant gauche et portiere avant gauche",
+        "confidence": 1.0,
+        "attributes": {
+          "evidence_type": "repair_details",
+          "damaged_parts": [
+            "front_left_door",
+            "front_left_fender"
+          ],
+          "repair_operations": [],
+          "quote": "Zone: aile avant gauche et portiere avant gauche",
+          "original_format": "txt",
+          "provenance": {
+            "extraction_method": "text",
+            "inference_timestamp": "2026-12-10T12:54:36.882215+00:00",
+            "confidence_method": "extraction_reliability",
+            "source_attachment_id": "att-002",
+            "page": 1,
+            "line": 4,
+            "file_sha256": "92a028d4da969c13fe7f24b2880703983c80af3da35ef5ca4f0f78f84ccfa191",
+            "model": null
+          }
+        }
+      },
+      {
+        "evidence_id": "ev-08cb82126efa6d6bab7c3395f8dd54e3",
+        "source_type": "pdf",
+        "source_ref": "att-002#page=1&L5",
+        "claim": "The document states: Montant total TTC: 1850 EUR",
+        "confidence": 1.0,
+        "attributes": {
+          "evidence_type": "repair_amount",
+          "repair_amount_eur": 1850.0,
+          "amount": 1850.0,
+          "currency": "EUR",
+          "original_format": "txt",
+          "quote": "Montant total TTC: 1850 EUR",
+          "provenance": {
+            "extraction_method": "text",
+            "inference_timestamp": "2026-12-10T12:54:36.882327+00:00",
+            "confidence_method": "extraction_reliability",
+            "source_attachment_id": "att-002",
+            "page": 1,
+            "line": 5,
+            "file_sha256": "92a028d4da969c13fe7f24b2880703983c80af3da35ef5ca4f0f78f84ccfa191",
+            "model": null
+          }
+        }
+      },
+      {
+        "evidence_id": "ev-4455f306a3deaa057644bc97f5017071",
+        "source_type": "pdf",
+        "source_ref": "att-002#page=1&L6",
+        "claim": "The document states: Date du devis: 2026-11-18",
+        "confidence": 1.0,
+        "attributes": {
+          "evidence_type": "document_metadata",
+          "document_type": "repair_estimate",
+          "original_format": "txt",
+          "sha256": "92a028d4da969c13fe7f24b2880703983c80af3da35ef5ca4f0f78f84ccfa191",
+          "estimate_reference": null,
+          "document_date": "2026-11-18",
+          "garage": null,
+          "quote": "Date du devis: 2026-11-18",
+          "provenance": {
+            "extraction_method": "text",
+            "inference_timestamp": "2026-12-10T12:54:36.882811+00:00",
+            "confidence_method": "extraction_reliability",
+            "source_attachment_id": "att-002",
+            "page": 1,
+            "line": 6,
+            "file_sha256": "92a028d4da969c13fe7f24b2880703983c80af3da35ef5ca4f0f78f84ccfa191",
+            "model": null
+          }
+        }
+      },
+      {
+        "evidence_id": "ev-87acf43c31f6205778eae879a8ecf63e",
+        "source_type": "contract",
+        "source_ref": "policies.json#/0",
+        "claim": "Authoritative synthetic policy lookup simulated by the evaluation harness.",
+        "confidence": 1.0,
+        "attributes": {
+          "policy_id": "POL-SYN-AUTO-001",
+          "product": "auto-premium",
+          "effective_from": "2026-01-01",
+          "effective_to": "2026-12-31",
+          "coverage": [
+            "collision_damage",
+            "theft",
+            "glass"
+          ],
+          "deductible_eur": 300,
+          "evidence_type": "policy_facts",
+          "authoritative": true,
+          "contract_id": "auto-policy-synthetic"
+        }
+      }
+    ],
+    "fraud": {
+      "score": 0,
+      "signals": []
+    },
+    "consistency": {
+      "status": "ambiguous",
+      "issues": [
+        "Audit pending"
+      ]
+    }
+  }
+}

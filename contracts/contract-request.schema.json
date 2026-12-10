@@ -1,0 +1,30 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "claim_id": {
+      "maxLength": 128,
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9_.-]+$",
+      "title": "Claim Id",
+      "type": "string"
+    },
+    "contract_id": {
+      "maxLength": 128,
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9_.-]+$",
+      "title": "Contract Id",
+      "type": "string"
+    },
+    "evidence_store": {
+      "$ref": "./evidence-store.schema.json"
+    }
+  },
+  "required": [
+    "claim_id",
+    "contract_id",
+    "evidence_store"
+  ],
+  "title": "ContractRequest",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}
