@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { api } from '../api/client';
+import { api, reviewerToken } from '../api/client';
 import type { Decision, ProcessedClaim } from '../api/types';
 import { CitedText } from '../components/CitedText';
 import { Card, DecisionBadge, Empty, ErrorNotice, Loading, RiskBadge, RouteBadge, Spinner, Stat, StatStrip } from '../components/ui';
@@ -167,6 +167,7 @@ function ReviewForm({ claim, existing, onSaved }: { claim: ProcessedClaim; exist
   const [amount, setAmount] = useState(suggested !== undefined ? String(suggested) : '');
   const [reviewer, setReviewer] = useState(() => localStorage.getItem('vericlaim.reviewer') ?? '');
   const [rationale, setRationale] = useState('');
+  const [token, setToken] = useState(() => reviewerToken.get());
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string>();
 
@@ -188,6 +189,7 @@ function ReviewForm({ claim, existing, onSaved }: { claim: ProcessedClaim; exist
     setError(undefined);
     try {
       localStorage.setItem('vericlaim.reviewer', reviewer);
+      reviewerToken.set(token);
       const value = amount.trim() === '' ? undefined : Number(amount);
       await api.review(claim.claim_id, {
         decision,
@@ -294,6 +296,19 @@ function ReviewForm({ claim, existing, onSaved }: { claim: ProcessedClaim; exist
           <div className="field">
             <label htmlFor="reviewer">Reviewer</label>
             <input id="reviewer" className="input" value={reviewer} onChange={(e) => setReviewer(e.target.value)} placeholder="Your name" />
+          </div>
+          <div className="field full">
+            <label htmlFor="token">Reviewer token</label>
+            <input
+              id="token"
+              type="password"
+              autoComplete="off"
+              className="input"
+              value={token}
+              onChange={(e) => setToken(e.target.value)}
+              placeholder="VERICLAIM_REVIEWER_TOKEN, or the token printed in the backend log"
+            />
+            <span className="help">Only reviewers can record a decision. Kept for this browser tab only.</span>
           </div>
           <div className="field full">
             <label htmlFor="rationale">Rationale</label>

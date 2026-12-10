@@ -26,18 +26,43 @@ export class ApiError extends Error {
   }
 }
 
+const TOKEN_KEY = 'vericlaim.reviewerToken';
+
+/**
+ * The reviewer token guards recording a verdict and resetting the counters. It is kept for the
+ * browser tab only (sessionStorage), never in localStorage and never in the code.
+ */
+export const reviewerToken = {
+  get: (): string => sessionStorage.getItem(TOKEN_KEY) ?? '',
+  set: (value: string) => {
+    if (value.trim()) sessionStorage.setItem(TOKEN_KEY, value.trim());
+    else sessionStorage.removeItem(TOKEN_KEY);
+  },
+};
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let response: Response;
+  const token = init?.method === 'POST' ? reviewerToken.get() : '';
   try {
     response = await fetch(`./api${path}`, {
       ...init,
-      headers: { Accept: 'application/json', ...(init?.body ? { 'Content-Type': 'application/json' } : {}) },
+      headers: {
+        Accept: 'application/json',
+        ...(init?.body ? { 'Content-Type': 'application/json' } : {}),
+        ...(token ? { 'X-Reviewer-Token': token } : {}),
+      },
     });
   } catch {
     throw new ApiError(0, 'The backend is not reachable. Start it with: cd backend && mvn spring-boot:run');
   }
   const text = await response.text();
   const body = text ? safeJson(text) : undefined;
+  if (response.status === 401) {
+    throw new ApiError(
+      401,
+      'This action needs the reviewer token: the value of VERICLAIM_REVIEWER_TOKEN, or the one printed in the backend log at startup.',
+    );
+  }
   if (!response.ok) {
     throw new ApiError(response.status, messageOf(body) ?? `${response.status} ${response.statusText}`);
   }
