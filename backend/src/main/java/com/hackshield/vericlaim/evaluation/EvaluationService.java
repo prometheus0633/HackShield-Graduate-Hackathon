@@ -303,8 +303,11 @@ public class EvaluationService {
                         properties.getFraud().getHighThreshold(),
                         properties.getFraud().getAmountMismatchTolerance(),
                         properties.getDecision().getMinAutomaticConfidence(),
-                        properties.getAi().getDamageAnalyzerUrl().isBlank()
-                                ? "svg-geometry (local)" : properties.getAi().getDamageAnalyzerUrl(),
+                        !properties.getAi().getVisionServiceUrl().isBlank()
+                                ? "ai-service " + properties.getAi().getVisionServiceUrl()
+                                        + " (falls back to svg-geometry)"
+                                : properties.getAi().getDamageAnalyzerUrl().isBlank()
+                                        ? "svg-geometry (local)" : properties.getAi().getDamageAnalyzerUrl(),
                         properties.getAi().getLlmUrl().isBlank() ? "disabled" : "enabled",
                         properties.getFraud().getWeights());
     }

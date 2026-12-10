@@ -478,7 +478,8 @@ public class ClaimOrchestrator {
                 .filter(r -> r.modality() == SourceType.IMAGE)
                 .mapToLong(r -> r.evidences().size())
                 .sum();
-        if (!properties.getAi().getDamageAnalyzerUrl().isBlank()) {
+        if (!properties.getAi().getDamageAnalyzerUrl().isBlank()
+                || !properties.getAi().getVisionServiceUrl().isBlank()) {
             cost += images * properties.getCost().getVisionCallEur();
         }
         if (letterGenerator.llmEnabled()) {

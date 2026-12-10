@@ -222,6 +222,29 @@ public class VeriClaimProperties {
          */
         private String damageAnalyzerUrl = "";
         private int damageAnalyzerTimeoutMs = 4000;
+        /**
+         * Base URL of the team's Python AI service (ai-service/), e.g. http://localhost:8000. When
+         * set, images go to its /extract/image endpoint first. Blank: not used.
+         */
+        private String visionServiceUrl = "";
+        /** A CPU-run vision model can take minutes per image; the service's own guidance is 180 s. */
+        private int visionServiceTimeoutMs = 180_000;
+
+        public String getVisionServiceUrl() {
+            return visionServiceUrl;
+        }
+
+        public void setVisionServiceUrl(String visionServiceUrl) {
+            this.visionServiceUrl = visionServiceUrl;
+        }
+
+        public int getVisionServiceTimeoutMs() {
+            return visionServiceTimeoutMs;
+        }
+
+        public void setVisionServiceTimeoutMs(int visionServiceTimeoutMs) {
+            this.visionServiceTimeoutMs = visionServiceTimeoutMs;
+        }
         /** Optional LLM endpoint used only to polish the outbound letter. Never to decide. */
         private String llmUrl = "";
         private String llmModel = "";

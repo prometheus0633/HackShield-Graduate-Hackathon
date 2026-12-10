@@ -50,6 +50,11 @@ vericlaim:
     # Point this at the vision service to swap in the VehiDE damage model.
     damage-analyzer-url: ${VERICLAIM_DAMAGE_ANALYZER_URL:}
     damage-analyzer-timeout-ms: 4000
+    # The team's Python AI service (ai-service/), e.g. http://localhost:8000. Blank: not used.
+    # When set, images go to its /extract/image first; if it has no model or fails, the router
+    # falls back to the geometry analyzer (SVG) or sends the image to human review (photos).
+    vision-service-url: ${VERICLAIM_VISION_SERVICE_URL:}
+    vision-service-timeout-ms: ${VERICLAIM_VISION_SERVICE_TIMEOUT_MS:180000}
     llm-url: ${VERICLAIM_LLM_URL:}
     llm-model: ${VERICLAIM_LLM_MODEL:}
   store:

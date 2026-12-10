@@ -9,10 +9,11 @@ import org.springframework.stereotype.Component;
 /**
  * Chooses the analyzer for each image and defines the degradation order.
  *
- * <p>Precedence: the configured vision service first (it is the better model when present), then
- * the built-in geometry analyzer for vector illustrations. If the service is configured but fails,
- * the router falls back to geometry when the file allows it, and records that the fallback happened.
- * If nothing can analyse the file, the exception propagates and the claim degrades to human review.
+ * <p>Precedence: the team's AI service ({@code ai-service/}, its /extract/image endpoint) when
+ * configured, then the older single-endpoint vision adapter when configured, then the built-in
+ * geometry analyzer for vector illustrations. A remote analyzer that fails, or that has no model,
+ * hands over to the next one that can read the file, and the fallback is logged. If nothing can
+ * analyse the file, the exception propagates and the claim degrades to human review.
  */
 @Component
 @Primary
@@ -20,17 +21,27 @@ public class DamageAnalyzerRouter implements AiDamageAnalyzer {
 
     private static final Logger log = LoggerFactory.getLogger(DamageAnalyzerRouter.class);
 
+    private final VisionServiceDamageAnalyzer visionService;
     private final HttpDamageAnalyzer remote;
     private final SvgGeometryDamageAnalyzer local;
 
-    public DamageAnalyzerRouter(HttpDamageAnalyzer remote, SvgGeometryDamageAnalyzer local) {
+    public DamageAnalyzerRouter(VisionServiceDamageAnalyzer visionService, HttpDamageAnalyzer remote,
+                                SvgGeometryDamageAnalyzer local) {
+        this.visionService = visionService;
         this.remote = remote;
         this.local = local;
     }
 
     @Override
     public String name() {
-        return remote.isAvailable() ? remote.name() + " -> " + local.name() : local.name();
+        StringBuilder chain = new StringBuilder();
+        if (visionService.isAvailable()) {
+            chain.append(visionService.name()).append(" -> ");
+        }
+        if (remote.isAvailable()) {
+            chain.append(remote.name()).append(" -> ");
+        }
+        return chain.append(local.name()).toString();
     }
 
     @Override
@@ -40,11 +51,21 @@ public class DamageAnalyzerRouter implements AiDamageAnalyzer {
 
     @Override
     public boolean supports(Path image) {
-        return remote.supports(image) || local.supports(image);
+        return visionService.supports(image) || remote.supports(image) || local.supports(image);
     }
 
     @Override
     public DamageAnalysis analyze(Path image) throws DamageAnalysisException {
+        DamageAnalysisException visionFailure = null;
+        if (visionService.supports(image)) {
+            try {
+                return visionService.analyze(image);
+            } catch (DamageAnalysisException e) {
+                visionFailure = e;
+                log.warn("AI service could not analyse {}, trying the next analyzer: {}",
+                        image.getFileName(), e.getMessage());
+            }
+        }
         if (remote.supports(image)) {
             try {
                 return remote.analyze(image);
@@ -58,6 +79,9 @@ public class DamageAnalyzerRouter implements AiDamageAnalyzer {
         }
         if (local.supports(image)) {
             return local.analyze(image);
+        }
+        if (visionFailure != null) {
+            throw visionFailure;
         }
         throw new DamageAnalysisException(
                 "Aucun analyseur disponible pour " + image.getFileName()

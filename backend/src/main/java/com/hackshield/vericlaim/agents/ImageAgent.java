@@ -112,7 +112,10 @@ public class ImageAgent implements EvidenceAgent {
         Map<String, Object> attributes = new LinkedHashMap<>();
         attributes.put("zone", analysis.zone());
         attributes.put("severity", analysis.severity().value());
-        attributes.put("damage_area_ratio", round(analysis.damageAreaRatio()));
+        // A vision model describes damage but measures no area: the ratio is then absent, not 0.
+        if (!Double.isNaN(analysis.damageAreaRatio())) {
+            attributes.put("damage_area_ratio", round(analysis.damageAreaRatio()));
+        }
         attributes.put("shows_damage", analysis.showsDamage());
         attributes.put("analyzer", analysis.model());
 
