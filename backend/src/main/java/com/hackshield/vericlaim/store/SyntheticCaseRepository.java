@@ -16,7 +16,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 /**
- * Loads the four supplied synthetic cases and their expected outcomes.
+ * Loads the four supplied synthetic cases and their expected outcomes, plus the held-out cases in
+ * {@code data/holdout-dataset}, which were written after the rules and are never used to tune them.
  *
  * <p>The expected outcomes are read from the starter kit and never from a copy inside the test
  * sources, so the suite is measuring the solution against the organisers' file rather than against
@@ -31,19 +32,25 @@ public class SyntheticCaseRepository {
     private final ObjectMapper objectMapper;
     private final List<ClaimSubmission> claims = new ArrayList<>();
     private final List<ExpectedResult> expected = new ArrayList<>();
+    private final List<ClaimSubmission> holdoutClaims = new ArrayList<>();
+    private final List<ExpectedResult> holdoutExpected = new ArrayList<>();
 
     public SyntheticCaseRepository(VeriClaimProperties properties, ObjectMapper objectMapper) {
         this.properties = properties;
         this.objectMapper = objectMapper;
     }
 
-    /** The organisers' expected outcome for one case. */
+    /**
+     * The expected outcome for one case. A null field is not scored: the held-out file uses that
+     * where the contract does not determine the value.
+     */
     public record ExpectedResult(
             String claimId,
             String coverageDecision,
             String route,
             String fraudRisk,
-            List<String> requiredCitations) {
+            List<String> requiredCitations,
+            Integer eligibleAmountEur) {
 
         public ExpectedResult {
             requiredCitations = requiredCitations == null ? List.of() : List.copyOf(requiredCitations);
@@ -52,37 +59,44 @@ public class SyntheticCaseRepository {
 
     @PostConstruct
     void load() {
-        Path claimsPath = syntheticDir().resolve("claims.json");
-        Path expectedPath = syntheticDir().resolve("expected-results.json");
+        loadInto(syntheticDir(), claims, expected);
+        loadInto(holdoutDir(), holdoutClaims, holdoutExpected);
+    }
+
+    private void loadInto(Path dir, List<ClaimSubmission> claimsOut, List<ExpectedResult> expectedOut) {
+        Path claimsPath = dir.resolve("claims.json");
+        Path expectedPath = dir.resolve("expected-results.json");
         try {
             if (Files.isReadable(claimsPath)) {
-                claims.addAll(objectMapper.readValue(Files.readString(claimsPath),
+                claimsOut.addAll(objectMapper.readValue(Files.readString(claimsPath),
                         new TypeReference<List<ClaimSubmission>>() {
                         }));
-                log.info("Loaded {} synthetic claims from {}", claims.size(), claimsPath.toAbsolutePath());
+                log.info("Loaded {} claims from {}", claimsOut.size(), claimsPath.toAbsolutePath());
             } else {
-                log.warn("Synthetic claims not readable at {}", claimsPath.toAbsolutePath());
+                log.warn("Claims not readable at {}", claimsPath.toAbsolutePath());
             }
             if (Files.isReadable(expectedPath)) {
                 List<Map<String, Object>> raw = objectMapper.readValue(Files.readString(expectedPath),
                         new TypeReference<List<Map<String, Object>>>() {
                         });
                 for (Map<String, Object> entry : raw) {
-                    expected.add(new ExpectedResult(
+                    expectedOut.add(new ExpectedResult(
                             str(entry.get("claim_id")),
                             str(entry.get("coverage_decision")),
                             str(entry.get("route")),
                             str(entry.get("fraud_risk")),
                             entry.get("required_citations") instanceof List<?> list
                                     ? list.stream().map(String::valueOf).toList()
-                                    : List.of()));
+                                    : List.of(),
+                            entry.get("eligible_amount_eur") instanceof Number n ? n.intValue() : null));
                 }
-                log.info("Loaded {} expected results from {}", expected.size(), expectedPath.toAbsolutePath());
+                log.info("Loaded {} expected results from {}", expectedOut.size(),
+                        expectedPath.toAbsolutePath());
             } else {
                 log.warn("Expected results not readable at {}", expectedPath.toAbsolutePath());
             }
         } catch (Exception e) {
-            log.error("Could not load the synthetic dataset: {}", e.toString());
+            log.error("Could not load the dataset in {}: {}", dir, e.toString());
         }
     }
 
@@ -92,6 +106,10 @@ public class SyntheticCaseRepository {
 
     public Path syntheticDir() {
         return Path.of(properties.getData().getRoot(), "synthetic-dataset").toAbsolutePath();
+    }
+
+    public Path holdoutDir() {
+        return Path.of(properties.getData().getRoot(), "holdout-dataset").toAbsolutePath();
     }
 
     public Path sampleClaimDir() {
@@ -112,6 +130,18 @@ public class SyntheticCaseRepository {
 
     public Optional<ExpectedResult> findExpected(String claimId) {
         return expected.stream().filter(e -> claimId.equals(e.claimId())).findFirst();
+    }
+
+    public List<ClaimSubmission> holdoutClaims() {
+        return List.copyOf(holdoutClaims);
+    }
+
+    public List<ExpectedResult> holdoutExpectedResults() {
+        return List.copyOf(holdoutExpected);
+    }
+
+    public Optional<ExpectedResult> findHoldoutExpected(String claimId) {
+        return holdoutExpected.stream().filter(e -> claimId.equals(e.claimId())).findFirst();
     }
 
     /** The demonstration claim in data/sample-claim. */
