@@ -1,0 +1,11 @@
+**/.env
+**/.env.*
+**/.venv
+**/.git
+**/__pycache__
+**/.cache
+**/results
+backend
+*.pdf
+*.docx
+data/vehide

@@ -1,0 +1,19 @@
+{
+  "provenance": "Manually transcribed from the supplied declarations, repair-estimate.txt and contract wording. Development fixtures, not a hidden test set. No decision or fraud labels are used.",
+  "claims": {
+    "CLM-SYN-001": {"incident_date": "2026-11-17", "declared_amount_eur": 1850, "incident_type": "collision", "C-02": "not_applicable", "C-03": "satisfied"},
+    "CLM-SYN-002": {"incident_date": "2026-11-20", "declared_amount_eur": 4200, "incident_type": "collision", "C-02": "not_applicable", "C-03": "unknown"},
+    "CLM-SYN-003": {"incident_date": "2026-11-25", "declared_amount_eur": 9800, "incident_type": "collision", "C-02": "not_applicable", "C-03": "satisfied"},
+    "CLM-SYN-004": {"incident_date": "2026-11-28", "declared_amount_eur": 3100, "incident_type": "mechanical_failure", "C-02": "applicable", "C-03": "satisfied"},
+    "CLM-DEMO-001": {"incident_date": "2026-11-17", "declared_amount_eur": 1850, "incident_type": "unknown", "C-02": "unknown", "C-03": "satisfied"}
+  },
+  "documents": {
+    "repair-estimate.txt": {"repair_amount_eur": 1850, "document_date": "2026-11-18", "damaged_parts": ["front_left_door", "front_left_fender"]}
+  },
+  "synthetic_images": {
+    "damage-left-side.svg": true,
+    "damage-front-bumper.svg": false,
+    "damage-rear-view.svg": false
+  },
+  "retrieval_clause_ids": ["C-01", "C-02", "C-03", "C-04", "C-05"]
+}

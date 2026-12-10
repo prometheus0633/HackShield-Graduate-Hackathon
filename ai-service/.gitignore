@@ -1,0 +1,12 @@
+.venv/
+.env
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+.cache/
+evaluation/results/*
+!evaluation/results/.gitkeep
+evaluation/results-*/
