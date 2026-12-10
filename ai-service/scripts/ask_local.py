@@ -6,6 +6,7 @@ Only local Ollama is permitted. No tools are exposed to the model.
 
 import argparse
 import json
+import time
 from pathlib import Path
 
 from pydantic import Field
@@ -31,6 +32,7 @@ class Answer(StrictModel):
 
 
 def ask(question, settings):
+    started = time.perf_counter()
     if settings.ai_provider != "ollama":
         raise ValueError(
             "This demonstration requires AI_PROVIDER=ollama; cloud calls are disabled."
@@ -50,7 +52,7 @@ def ask(question, settings):
                 raise ServiceError("citation_invalid", "Unsupported model quotation.")
 
     provider = OllamaProvider(settings)
-    metrics = Metrics()
+    metrics = Metrics(extraction_method="contract_qa")
     try:
         answer = provider.generate(
             "Answer the question using only the supplied synthetic contract clauses. "
@@ -70,6 +72,7 @@ def ask(question, settings):
             metrics,
             guard=guard,
         )
+        metrics.processing_time_ms = round((time.perf_counter() - started) * 1000, 3)
         return {
             "mode": "local_contract_qa_demo",
             "answer": answer.model_dump(),

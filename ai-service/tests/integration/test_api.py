@@ -90,7 +90,7 @@ def test_mock_vision_success(settings):
         assert result["evidences"][0]["attributes"]["original_format"] == "png"
 
 
-@pytest.mark.parametrize("mode", ["timeout", "invalid_output"])
+@pytest.mark.parametrize("mode", ["timeout", "invalid_output", "contradictory_output"])
 def test_model_failure_keeps_metadata(settings, mode):
     settings.ai_provider = "openai"
     settings.vision_model = "test-only"
@@ -102,6 +102,35 @@ def test_model_failure_keeps_metadata(settings, mode):
     def handler(request):
         if mode == "timeout":
             raise httpx.ReadTimeout("private")
+        if mode == "contradictory_output":
+            return httpx.Response(
+                200,
+                json={
+                    "choices": [
+                        {
+                            "message": {
+                                "content": json.dumps(
+                                    {
+                                        "damage_detected": True,
+                                        "damage_side": "left",
+                                        "damaged_parts": [
+                                            {
+                                                "part": "front_left_door",
+                                                "damage_type": "dent",
+                                                "severity": "moderate",
+                                            }
+                                        ],
+                                        "image_quality": "unknown",
+                                        "is_synthetic_illustration": True,
+                                        "uncertainties": ["the damage is not visible in the image"],
+                                        "model_reported_confidence": 0.75,
+                                    }
+                                )
+                            }
+                        }
+                    ]
+                },
+            )
         return httpx.Response(200, json={"choices": [{"message": {"content": "{}"}}]})
 
     provider.client = httpx.Client(transport=httpx.MockTransport(handler))
@@ -113,7 +142,11 @@ def test_model_failure_keeps_metadata(settings, mode):
         ).json()
         assert result["status"] == "partial"
         assert len(result["evidences"]) == 1
-        assert result["errors"][0]["code"] in {"provider_timeout", "extraction_failed"}
+        assert result["errors"][0]["code"] in {
+            "provider_timeout",
+            "extraction_failed",
+            "needs_human_review",
+        }
 
 
 def test_corrupt_missing_and_unsupported(client):

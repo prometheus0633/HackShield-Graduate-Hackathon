@@ -15,6 +15,7 @@ class ProviderReply:
     model: str
     input_tokens: int | None = None
     output_tokens: int | None = None
+    truncated: bool = False
 
 
 class Provider:
@@ -64,6 +65,12 @@ class Provider:
                     else:
                         total_in += reply.input_tokens
                         total_out += reply.output_tokens
+                    if reply.truncated:
+                        raise ServiceError(
+                            "model_output_truncated",
+                            "Model output reached its generation limit; "
+                            "no prediction was accepted.",
+                        )
                     if isinstance(reply.content, str) and len(reply.content) > 200_000:
                         raise ValueError("Model response exceeds limit")
                     parsed = (

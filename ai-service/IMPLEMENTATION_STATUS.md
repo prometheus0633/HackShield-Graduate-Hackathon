@@ -16,19 +16,20 @@ fraud assessment, consistency auditing, blind arbitration, final decisions and r
 
 ## Verification snapshot
 
-Latest verification (2026-12-10): **83 passed, no skips**, **93% app statement coverage**
-(6.75 seconds for the test suite). Ruff, formatting, shared schemas/examples, index build, evaluation
+Local-model regression verification (2026-12-10): **99 passed, no skips**, **93% app statement coverage**
+(7.71 seconds). Final regression transcript: `.cache/tests-local-final.log`.
+Ruff, formatting, shared schemas/examples, index build, evaluation
 and live Uvicorn smoke checks passed. Native Tesseract ran successfully on generated PNG/JPEG scans
 and an image-only PDF, extracting the repair amount and date. Optional Gemini SDK transport tests
 also ran. Full transcript: `.cache/verification.log`.
 
-Local-model preparation adds bounded Ollama context/output/threads, a one-model CPU profile,
-local launchers and citation-checked contract QA CLI. Ollama/model weights and real-model tests
-are **pending the requested large-download approval**. The model candidate is
-`qwen3-vl:2b-instruct-q4_K_M` (~1.9 GB). No paid calls or real local-model inference were made.
-See `LOCAL_MODELS.md` for commands and hardware details.
+Local-model support adds bounded Ollama context/output/threads, a one-model CPU profile,
+local launchers and citation-checked contract QA CLI. The user installed Ollama and
+`qwen3-vl:2b-instruct-q4_K_M` (~1.9 GB); live local tests have now been executed.
+No paid calls were made. See `LOCAL_MODEL_TEST_REPORT.md` for actual results, fixes and limitations,
+and `LOCAL_MODELS.md` for commands and hardware details.
 
-Actual server smoke results: `/health` OK; form success; document success; image partial because no
+Earlier deterministic server smoke results: `/health` OK; form success; document success; image partial because no
 model is configured; contract partial because Java review conditions remain pending. These are intended
 states, not fabricated complete AI results. The temporary server was shut down after verification.
 
@@ -71,8 +72,8 @@ and real-photograph evaluation.
   System installation was blocked by a sudo password requirement, so system packages were not changed.
   Native OCR tests passed. Reproduction: `python -m scripts.install_local_ocr`.
 - Docker is unavailable: Dockerfile was reviewed but image build/run remains unverified.
-- No cloud credentials, local vision server or embedding weights were supplied. All three provider
-  adapters were tested with mocked transports, not live model inference. Semantic ranking mathematics
+- No cloud credentials or embedding weights were supplied. All three provider adapters were tested
+  with mocked transports; Ollama additionally has live local model tests. Semantic ranking mathematics
   was tested with deterministic vectors, not real multilingual embeddings.
 - VehiDE files are absent. Preparation utility was tested with synthetic VIA fixtures only; actual class
   key/layout must be inspected after download. It does not train a model or generate fraud labels.
@@ -85,14 +86,16 @@ and real-photograph evaluation.
 1. **Integrate Java:** adopt AgentResult endpoints, immutable attachment IDs, authoritative policy facts,
    merge/upsert semantics and pending clause conditions from `JAVA_HANDOFF.md`.
 2. **OCR is enabled locally:** activate `.venv` and test additional real document layouts. Native tests pass.
-3. **Approve the local-model download:** Ollama and the ~1.9 GB model are pending approval.
-   After installation use `scripts.run_local` and `scripts.ask_local`; see `LOCAL_MODELS.md`.
+3. **Run the installed local model:** keep the existing Ollama server running, then use
+   `scripts.run_local api` and `scripts.ask_local`; see `LOCAL_MODELS.md`. Inspect partial results
+   and review model limitations before accepting visual observations.
 4. **Build/run Docker:** verify service startup, OCR, non-root cache permissions and volume mounts.
 5. **Measure a holdout:** independently annotate unseen documents/photos and condition assessments;
    report real-model errors/false positives, costs, calibration limits and latency separately.
 6. **Optional enhancements:** provision local multilingual embeddings; download licensed VehiDE, inspect
    its schema, supply related-image groups, prepare splits, then separately approve/execute GPU training.
 
-Only `ai-service/` and additive files under `contracts/` are changed. No Java source, organizer schema,
-dataset, original result or ground-truth file is modified. Nothing was committed or pushed. Virtualenv,
+The local-model follow-up changes only `ai-service/`. The original implementation also added shared
+contracts. No Java source, organizer schema, dataset, original result or ground-truth file is modified.
+Nothing was committed or pushed by this follow-up. Virtualenv,
 indexes, logs, coverage and generated evaluation artifacts are ignored by Git.

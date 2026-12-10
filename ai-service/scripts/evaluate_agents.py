@@ -32,7 +32,8 @@ def evaluate(client, output, mode):
             client.app.state.services.settings.contract_data_dir / "auto-policy-synthetic.md"
         )
     }
-    observed_examples = {"correct": [], "incorrect": [], "false_positives": []}
+    observed_examples = {"correct": [], "incorrect": [], "false_positives": [], "abstentions": []}
+    image_sources = set()
     for claim, root in cases():
         run = run_case(client, claim, root)
         predictions.append(run)
@@ -97,8 +98,25 @@ def evaluate(client, output, mode):
             if result["agent"] == "vision_agent":
                 predicted = value("damage_detected")
                 target = annotations["synthetic_images"].get(entry["source"])
-                if isinstance(predicted, bool) and isinstance(target, bool):
+                if isinstance(target, bool):
+                    image_sources.add(entry["source"])
                     damage.append((predicted, target))
+                    bucket = (
+                        "abstentions"
+                        if predicted is None
+                        else "correct"
+                        if predicted == target
+                        else "incorrect"
+                    )
+                    observed_examples[bucket].append(
+                        {
+                            "claim_id": claim["claim_id"],
+                            "source": entry["source"],
+                            "field": "damage_detected",
+                            "predicted": predicted,
+                            "expected": target,
+                        }
+                    )
                     if predicted and not target:
                         observed_examples["false_positives"].append(
                             {"claim_id": claim["claim_id"], "source": entry["source"]}
@@ -140,6 +158,7 @@ def evaluate(client, output, mode):
         "date_accuracy": accuracy(dates),
         "vehicle_part_exact_match": accuracy(parts),
         "synthetic_damage_detection": binary_metrics(damage),
+        "unique_labeled_image_sources": len(image_sources),
         "real_photograph_damage_detection": None,
         "clause_retrieval_recall": accuracy(retrieval),
         "clause_assessment_accuracy": accuracy(clauses),
@@ -157,6 +176,7 @@ def evaluate(client, output, mode):
             "Failure rate includes partial vision results when no model is configured.",
             "No decision, fraud, real-photo or trained-detector metrics.",
             "Confidence calibration and semantic citation entailment not measured.",
+            "Image attempts include repeated source files; they are not independent samples.",
         ],
     }
     output.mkdir(parents=True, exist_ok=True)
@@ -184,6 +204,7 @@ def evaluate(client, output, mode):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", type=Path, default=SERVICE_ROOT / "evaluation/results")
+    parser.add_argument("--env-file", type=Path, default=SERVICE_ROOT / ".env")
     parser.add_argument(
         "--real-model",
         action="store_true",
@@ -191,7 +212,7 @@ def main():
     )
     args = parser.parse_args()
     settings = (
-        Settings()
+        Settings(_env_file=args.env_file)
         if args.real_model
         else Settings(
             _env_file=None, ai_provider="none", llm_model="", vision_model="", embedding_model=""

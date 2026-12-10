@@ -26,6 +26,29 @@ TOTAL = re.compile(
 )
 
 
+def suggestion_number(item):
+    """Accept a verbatim numeric span with or without its explicitly matching currency.
+
+    Some local models quote '1850 EUR' instead of '1850'. This is a lossless
+    normalization, not currency conversion; grounding still checks the whole span.
+    """
+    match = AMOUNT.fullmatch(item.amount_text.strip())
+    if match:
+        currency = "EUR" if match["currency"] == "€" else match["currency"].upper()
+        if currency != item.currency:
+            raise ServiceError("citation_invalid", "Quoted amount currency is inconsistent.")
+        raw = match["amount"].strip()
+    else:
+        raw = item.amount_text
+    try:
+        money(raw)
+    except ValueError as exc:
+        raise ServiceError(
+            "citation_invalid", "Quoted monetary value cannot be normalized."
+        ) from exc
+    return raw
+
+
 def extract(claim_id, attachment_id, document_type, data, settings, provider):
     result = AgentResult(claim_id=claim_id, agent="document_agent")
     document = parse(data, settings)
@@ -166,10 +189,11 @@ def extract(claim_id, attachment_id, document_type, data, settings, provider):
                         "citation_invalid", "Model quotation cannot be located.", retryable=True
                     )
                 # Grounding includes value, currency, and a total label, not substring alone.
+                numeric_text = suggestion_number(item)
                 found = [
                     m
                     for m in AMOUNT.finditer(item.quote)
-                    if money(m["amount"]) == money(item.amount_text)
+                    if money(m["amount"]) == money(numeric_text)
                     and ("EUR" if m["currency"] == "€" else m["currency"].upper()) == item.currency
                 ]
                 if not found or not re.search(
@@ -180,6 +204,7 @@ def extract(claim_id, attachment_id, document_type, data, settings, provider):
                     )
 
         try:
+            result.metrics.extraction_method += "+llm"
             suggestions = provider.generate(
                 (SERVICE_ROOT / "app/prompts/document_extraction.txt").read_text(),
                 json.dumps({"untrusted_document_lines": source}),
@@ -190,7 +215,13 @@ def extract(claim_id, attachment_id, document_type, data, settings, provider):
             for index, item in enumerate(suggestions.amounts):
                 page = next(p for p in document.pages if p.number == item.page)
                 add_amount(
-                    page, item.line, item.quote, item.amount_text, item.currency, "llm", str(index)
+                    page,
+                    item.line,
+                    item.quote,
+                    suggestion_number(item),
+                    item.currency,
+                    "llm",
+                    str(index),
                 )
         except ServiceError as exc:
             result.fail(exc.code, exc.message, attachment_id, exc.retryable)
