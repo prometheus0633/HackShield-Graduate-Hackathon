@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-H04
+Vehicule: modele fictif VC-03
+Zone: moteur - remplacement de la courroie de distribution
+Montant total TTC: 2750 EUR
+Date du devis: 2026-09-15
