@@ -1,0 +1,112 @@
+{
+  "claim_id" : "CLM-HOLD-005",
+  "domain" : "auto",
+  "evidences" : [ {
+    "evidence_id" : "ev-form-attachment-inventory",
+    "source_type" : "form",
+    "source_ref" : "claim.json#/attachments",
+    "claim" : "Le dossier declare 0 piece(s) jointe(s), dont 0 exploitable(s).",
+    "confidence" : 1.0,
+    "attributes" : {
+      "declared_count" : 0,
+      "readable_count" : 0,
+      "missing_count" : 0,
+      "missing_files" : [ ]
+    }
+  }, {
+    "evidence_id" : "ev-form-declared-amount",
+    "source_type" : "form",
+    "source_ref" : "claim.json#/estimated_amount_eur",
+    "claim" : "Le montant estime declare est de 14500 EUR.",
+    "confidence" : 1.0,
+    "attributes" : {
+      "amount_eur" : 14500
+    }
+  }, {
+    "evidence_id" : "ev-form-incident-date",
+    "source_type" : "form",
+    "source_ref" : "claim.json#/incident/date",
+    "claim" : "La date du sinistre declaree est le 2026-11-02.",
+    "confidence" : 1.0,
+    "attributes" : {
+      "incident_date" : "2026-11-02"
+    }
+  }, {
+    "evidence_id" : "ev-form-incident-description",
+    "source_type" : "form",
+    "source_ref" : "claim.json#/incident/description",
+    "claim" : "Description declaree : Vehicle stolen from a residential street during the day.",
+    "confidence" : 1.0,
+    "attributes" : {
+      "description" : "Vehicle stolen from a residential street during the day.",
+      "unwitnessed_markers" : [ ],
+      "word_count" : 9
+    }
+  }, {
+    "evidence_id" : "ev-form-incident-type",
+    "source_type" : "form",
+    "source_ref" : "claim.json#/incident/type",
+    "claim" : "Le sinistre est declare comme theft.",
+    "confidence" : 1.0,
+    "attributes" : {
+      "incident_type" : "theft",
+      "required_guarantee" : "theft",
+      "inferred" : false
+    }
+  }, {
+    "evidence_id" : "ev-form-reported-by",
+    "source_type" : "form",
+    "source_ref" : "claim.json#/reported_by",
+    "claim" : "Le dossier est declare par : policyholder.",
+    "confidence" : 1.0,
+    "attributes" : {
+      "reported_by" : "policyholder"
+    }
+  }, {
+    "evidence_id" : "ev-policy-coverage-status",
+    "source_type" : "contract",
+    "source_ref" : "policies.json#POL-HOLD-003/coverage",
+    "claim" : "La garantie theft est presente au contrat POL-HOLD-003.",
+    "confidence" : 1.0,
+    "attributes" : {
+      "policy_id" : "POL-HOLD-003",
+      "product" : "auto-premium",
+      "coverage" : [ "collision_damage", "theft" ],
+      "required_guarantee" : "theft",
+      "guarantee_present" : true
+    }
+  }, {
+    "evidence_id" : "ev-policy-deductible",
+    "source_type" : "contract",
+    "source_ref" : "policies.json#POL-HOLD-003/deductible_eur",
+    "claim" : "La franchise prevue au contrat est de 250 EUR.",
+    "confidence" : 1.0,
+    "attributes" : {
+      "deductible_eur" : 250
+    }
+  }, {
+    "evidence_id" : "ev-policy-period",
+    "source_type" : "contract",
+    "source_ref" : "policies.json#POL-HOLD-003/effective",
+    "claim" : "Le contrat est actif a la date du sinistre (2026-02-01 au 2027-01-31).",
+    "confidence" : 1.0,
+    "attributes" : {
+      "effective_from" : "2026-02-01",
+      "effective_to" : "2027-01-31",
+      "active_at_incident" : true,
+      "days_since_effective" : 274
+    }
+  } ],
+  "fraud" : {
+    "score" : 0.12,
+    "signals" : [ "Aucun signal de fraude declenche ; le score reflete le taux de base du portefeuille (0.12)." ],
+    "signal_details" : [ ],
+    "risk" : "low",
+    "assessable" : true
+  },
+  "consistency" : {
+    "status" : "consistent",
+    "issues" : [ ],
+    "material_contradiction" : false
+  }
+}

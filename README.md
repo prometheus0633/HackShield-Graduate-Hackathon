@@ -19,7 +19,8 @@ Requirements: **JDK 21** and **Maven 3.9+**. Nothing else — no database, no AP
 cd backend && mvn test
 ```
 
-That runs the whole suite, including the four supplied synthetic cases. Expect `Tests run: 48, Failures: 0`.
+That runs the whole suite, including the four supplied synthetic cases and the eight held-out
+cases. Expect `Tests run: 57, Failures: 0`.
 
 ```bash
 cd backend && mvn spring-boot:run
@@ -29,10 +30,20 @@ Open **`http://localhost:8080`**: the claims portal is served by the same jar (i
 committed under `backend/src/main/resources/static/`, so Node is not needed to run it). The API is on
 the same port; Swagger UI: `http://localhost:8080/swagger-ui.html`.
 
+**Reviewer token.** Recording a reviewer's verdict, resetting the counters and writing artefacts
+need the `X-Reviewer-Token` header (the portal's review form has a field for it). Put
+`VERICLAIM_REVIEWER_TOKEN=...` in your local `.env` (never committed); if it is unset, a random token
+is generated at startup and printed once in the log. Reading claims and running the pipeline stay
+open.
+
+**Persistence.** Processed claims and reviews are journaled under `backend/var/` (git-ignored) and
+replayed at startup, so they survive a restart. `VERICLAIM_STORE_DIR=none` keeps them in memory only.
+
 To produce the measured results and write the artefacts to `results/`:
 
 ```bash
-curl -X POST "http://localhost:8080/api/evaluation/run?write_artefacts=true"
+curl -X POST "http://localhost:8080/api/evaluation/run?write_artefacts=true" \
+     -H "X-Reviewer-Token: $VERICLAIM_REVIEWER_TOKEN"
 ```
 
 Run it as a jar instead:
@@ -150,11 +161,38 @@ All figures below are produced by `POST /api/evaluation/run` and committed to
 | Decisions without a valid citation | **0** |
 | Human-review rate | 50% (2/4) |
 | Fraud precision / recall / F1 | 1.00 / 1.00 / 1.00 |
-| Mean latency per claim | ~10 ms (p95 ~16 ms) |
+| Mean latency per claim | 31 ms on a cold JVM: 99 ms for the first claim, 4–14 ms after |
 | Estimated cost per claim | €0.0004 (fully local) |
 
 With four cases these fraud figures are illustrative, not statistically meaningful — stated plainly
 in the report rather than presented as model performance.
+
+### Held-out cases: the generalisation measure
+
+The four supplied cases are the set the rules were developed on, so their 100% says the rules work
+as written, not that they generalise. Eight further synthetic claims in
+[`data/holdout-dataset/`](data/holdout-dataset) were written from the contract wording afterwards,
+and their expected results were **committed before the pipeline was first run on them**
+(commit history shows the order).
+
+| Held-out run | Fully correct | Decision | Route | Fraud risk | Payout amount | Fraud F1 |
+| --- | --- | --- | --- | --- | --- | --- |
+| **First, blind** ([`results/holdout-first-run.json`](results/holdout-first-run.json)) | **6/8 (75%)** | 87.5% | 100% | 71.4% | 100% | 1.00 |
+| After fixing the two bugs it found (no longer blind) | 8/8 | 100% | 100% | 100% | 100% | 1.00 |
+
+The blind run found two real bugs: a theft claim (a guarantee the contract wording does not govern)
+was declared *covered* under the collision clause, and an incident before the policy start fed the
+fraud score as a "contradiction". Both are fixed and guarded by tests. **The 75% is the honest
+generalisation figure**; the 8/8 only shows the fixes hold. Routing — the decision that matters most
+for safety — was right on all eight from the first run, with no false fraud alarm.
+
+### Do the decisions hinge on the hand-set fraud weights?
+
+The weights are expert-set, not learned (there is no labelled data to learn them from). The
+evaluation therefore re-runs all 12 cases with each weight ×0.75 and ×1.25 and each risk threshold
+±0.05, one at a time: **0 of 18 perturbations change any decision, route or risk band.** The report
+also lists each case's distance to the nearest threshold; the closest is CLM-HOLD-006 at 0.700,
+0.05 above the 0.65 fraud-review threshold, so a larger re-weighting could flip it.
 
 ---
 
@@ -173,13 +211,14 @@ in the report rather than presented as model performance.
 | `POST` | `/api/claims/synthetic/run-all` | Run all four |
 | `POST` | `/api/claims/sample/run` | Run the `data/sample-claim` demo (3 images + estimate) |
 | `GET` | `/api/review/queue` | Human-review queue, highest fraud score first |
-| `POST` | `/api/review/{id}` | Record a reviewer's verdict |
+| `POST` | `/api/review/{id}` | Record a reviewer's verdict **(reviewer token)** |
 | `GET` | `/api/review/agreement` | Machine/reviewer agreement rate |
 | `GET` | `/api/metrics` | Latency, routing, per-agent failures, citations, cost |
+| `POST` | `/api/metrics/reset` | Reset the live counters **(reviewer token)** |
 | `GET` | `/api/fraud/rules` | The fraud rule book with its weights |
 | `GET` | `/api/contract/clauses` | Clauses parsed from the policy wording |
 | `GET` | `/api/system` | Active agents, analyzer, schema and contract in use |
-| `POST` | `/api/evaluation/run` | Run the measured evaluation |
+| `POST` | `/api/evaluation/run` | Run the measured evaluation, both datasets and the sensitivity sweep (`write_artefacts=true` needs the reviewer token) |
 | `GET` | `/api/catalog/policies` | The synthetic policies (for the portal's form) |
 | `GET` | `/api/catalog/cases` | The four synthetic cases with their expected results |
 | `GET` | `/api/catalog/attachments` | Sample attachments a what-if claim may reference |
@@ -248,6 +287,11 @@ can state the exact configuration a measurement was taken under.
 | `vericlaim.decision.max-regenerations` | `1` | Attempts at a schema-valid, fully cited decision |
 | `vericlaim.ai.damage-analyzer-url` | *(blank)* | Vision service; blank keeps everything local |
 | `vericlaim.ai.llm-url` | *(blank)* | Optional letter rewriting |
+| `vericlaim.fraud.weights.<RULE_ID>` | see yml | Weight of each fraud rule (expert-set, not learned) |
+| `vericlaim.fraud.unwitnessed-markers` | see yml | Whole-word markers of an unwitnessed incident |
+| `vericlaim.fraud.minor-ceiling-eur` / `moderate-ceiling-eur` | `1500` / `4000` | Amount a minor / moderate visible damage explains |
+| `vericlaim.store.dir` (`VERICLAIM_STORE_DIR`) | `var` | Claim and review journal; `none` = memory only |
+| `vericlaim.security.reviewer-token` (`VERICLAIM_REVIEWER_TOKEN`) | *(blank → random, logged)* | Token for reviewer actions; keep it in `.env` |
 
 No secret is committed. `LLM_API_KEY` is read from the environment and never logged.
 
@@ -275,9 +319,10 @@ backend/                      Spring Boot 3.4 / Java 21 backend
     metrics/, evaluation/     Measurement and the experimental protocol
     api/                      REST controllers
   src/main/resources/static/  Built portal (generated by frontend/, committed so the jar is self-contained)
-  src/test/java/              48 tests
+  src/test/java/              57 tests
 frontend/                     React 18 + TypeScript + Vite claims portal (source)
 data/, contracts/             Starter-kit data and contracts (unmodified)
+data/holdout-dataset/         Eight held-out synthetic claims, expectations committed before the first run
 results/                      Generated: decisions, evidence stores, letters, report
 docs/STARTER-KIT-README.md    The original starter-kit README
 ```
@@ -295,5 +340,15 @@ docs/STARTER-KIT-README.md    The original starter-kit README
 - Clause retrieval is lexical (IDF-weighted overlap), not semantic; applicability is decided by
   explicit predicates per clause, so a newly added clause is retrieved and ranked but is not treated
   as decisive until a predicate is written for it.
-- Four test cases cannot support meaningful fraud-performance statistics.
-- Processed claims are held in memory; restarting the service clears them.
+- Twelve synthetic cases (4 supplied + 8 held-out) cannot support meaningful fraud-performance
+  statistics, and the held-out set is no longer blind since the two bugs it found were fixed.
+- The fraud weights are expert-set, not learned. The sensitivity sweep shows the outcomes do not
+  hinge on them within ±25%, which is not the same as showing they are right.
+- Unwitnessed-incident detection is keyword-based (whole words, configurable): a reworded
+  description evades it. It is the lightest-weighted signal for that reason.
+- Persistence is a journal replayed at startup, not a database: fine for one instance, not for
+  several writing at once.
+- The reviewer token is one shared secret, not user accounts: it stops anonymous writes but does not
+  say which reviewer acted (the review records the name the reviewer types).
+- While the evaluation's sensitivity sweep runs (under a second), live metrics are paused; a claim
+  submitted in that moment is processed but not counted.

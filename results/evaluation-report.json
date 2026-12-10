@@ -1,6 +1,6 @@
 {
-  "run_at" : "2026-12-09T14:28:52.996026383Z",
-  "configuration" : "fraud.base-rate=0.12, fraud.medium=0.35, fraud.high=0.65, amount-tolerance=0.2, min-automatic-confidence=0.7, damage-analyzer=svg-geometry (local), llm=disabled",
+  "run_at" : "2026-12-10T13:04:08.124087131Z",
+  "configuration" : "fraud.base-rate=0.12, fraud.medium=0.35, fraud.high=0.65, amount-tolerance=0.2, min-automatic-confidence=0.7, damage-analyzer=svg-geometry (local), llm=disabled, weights={ESTIMATE_PREDATES_INCIDENT=0.4, AMOUNT_MISMATCH=0.35, MATERIAL_CONTRADICTION=0.3, DAMAGE_SEVERITY_MISMATCH=0.25, UNWITNESSED_INCIDENT=0.2, RECENT_POLICY=0.15, UNVERIFIABLE_DAMAGE=0.1}",
   "case_count" : 4,
   "decision_accuracy" : 1.0,
   "route_accuracy" : 1.0,
@@ -36,8 +36,8 @@
     "CLM-SYN-003" : 0.856,
     "CLM-SYN-004" : 0.12
   },
-  "avg_latency_ms" : 10.25,
-  "p95_latency_ms" : 16.0,
+  "avg_latency_ms" : 31.25,
+  "p95_latency_ms" : 99.0,
   "estimated_cost_per_claim_eur" : 4.0E-4,
   "cases" : [ {
     "claim_id" : "CLM-SYN-001",
@@ -58,9 +58,10 @@
     "fraud_score" : 0.12,
     "fraud_signals" : [ "Aucun signal de fraude declenche ; le score reflete le taux de base du portefeuille (0.12)." ],
     "eligible_amount_eur" : 1550,
+    "eligible_amount_matches" : true,
     "confidence" : 0.96,
     "error_states" : [ ],
-    "latency_ms" : 16,
+    "latency_ms" : 99,
     "estimated_cost_eur" : 4.0E-4,
     "evidence_count" : 14,
     "consistency_status" : "consistent"
@@ -82,9 +83,10 @@
     "all_citations_resolve" : true,
     "fraud_score" : 0.12,
     "fraud_signals" : [ "Aucun signal de fraude declenche ; le score reflete le taux de base du portefeuille (0.12)." ],
+    "eligible_amount_matches" : true,
     "confidence" : 0.45,
     "error_states" : [ "needs_human_review" ],
-    "latency_ms" : 11,
+    "latency_ms" : 8,
     "estimated_cost_eur" : 4.0E-4,
     "evidence_count" : 10,
     "consistency_status" : "ambiguous"
@@ -106,9 +108,10 @@
     "all_citations_resolve" : true,
     "fraud_score" : 0.856,
     "fraud_signals" : [ "Anteriorite du devis (poids 0.40) : Le devis est date du 2026-11-18, soit 7 jour(s) avant le sinistre declare du 2026-11-25.", "Surestimation du prejudice (poids 0.35) : Montant declare 9800 EUR contre 1850 EUR au devis, soit +430%.", "Contradiction materielle (poids 0.30) : Contradictions relevees : Le montant declare (9800 EUR) s'ecarte de 430% du devis documente (1850 EUR) [ev-form-declared-amount vs ev-pdf-estimate-amount]. Le devis est date du 2026-11-18, soit avant le sinistre declare du 2026-11-25 [ev-pdf-estimate-date vs ev-form-incident-date]. Le montant reclame (9800 EUR) depasse ce qu'un dommage de severite 'moderate' explique [ev-image-left-side-damage vs ev-form-declared-amount].", "Dommage observe insuffisant (poids 0.25) : Severite observee 'moderate' alors que 9800 EUR sont reclames.", "Evenement non constate (poids 0.20) : La description contient les marqueurs : alleged, overnight. Ce signal n'est pas une preuve." ],
+    "eligible_amount_matches" : true,
     "confidence" : 0.55,
     "error_states" : [ "needs_human_review" ],
-    "latency_ms" : 10,
+    "latency_ms" : 14,
     "estimated_cost_eur" : 4.0E-4,
     "evidence_count" : 14,
     "consistency_status" : "inconsistent"
@@ -131,6 +134,7 @@
     "fraud_score" : 0.12,
     "fraud_signals" : [ "Aucun signal de fraude declenche ; le score reflete le taux de base du portefeuille (0.12)." ],
     "eligible_amount_eur" : 0,
+    "eligible_amount_matches" : true,
     "confidence" : 0.95,
     "error_states" : [ ],
     "latency_ms" : 4,
@@ -142,10 +146,10 @@
   "false_negatives" : [ ],
   "operational_metrics" : {
     "claims_processed" : 4,
-    "avg_latency_ms" : 10.25,
-    "p50_latency_ms" : 10.0,
-    "p95_latency_ms" : 16.0,
-    "max_latency_ms" : 16,
+    "avg_latency_ms" : 31.25,
+    "p50_latency_ms" : 8.0,
+    "p95_latency_ms" : 99.0,
+    "max_latency_ms" : 99,
     "decisions" : {
       "undetermined" : 2,
       "covered" : 1,
@@ -183,5 +187,403 @@
     "estimated_cost_per_claim_eur" : 4.0E-4,
     "damage_analyzer" : "svg-geometry-analyzer/1.0",
     "llm_enabled" : false
+  },
+  "holdout" : {
+    "dataset" : "holdout",
+    "description" : "Eight cases written from the contract after the rules, expected results committed before the first run. This is the generalisation measure.",
+    "case_count" : 8,
+    "decision_accuracy" : 1.0,
+    "route_accuracy" : 1.0,
+    "fraud_risk_accuracy" : 1.0,
+    "eligible_amount_accuracy" : 1.0,
+    "fully_correct_rate" : 1.0,
+    "required_citation_coverage" : 1.0,
+    "citation_resolution_rate" : 1.0,
+    "fraud_confusion_matrix" : {
+      "true_positives" : 2,
+      "false_positives" : 0,
+      "true_negatives" : 6,
+      "false_negatives" : 0
+    },
+    "fraud_precision" : 1.0,
+    "fraud_recall" : 1.0,
+    "fraud_f1" : 1.0,
+    "fraud_score_by_case" : {
+      "CLM-HOLD-001" : 0.12,
+      "CLM-HOLD-002" : 0.12,
+      "CLM-HOLD-003" : 0.208,
+      "CLM-HOLD-004" : 0.12,
+      "CLM-HOLD-005" : 0.12,
+      "CLM-HOLD-006" : 0.7,
+      "CLM-HOLD-007" : 0.12,
+      "CLM-HOLD-008" : 0.538
+    },
+    "false_positives" : [ ],
+    "false_negatives" : [ ],
+    "misses" : [ ],
+    "cases" : [ {
+      "claim_id" : "CLM-HOLD-001",
+      "expected_decision" : "covered",
+      "actual_decision" : "covered",
+      "decision_matches" : true,
+      "expected_route" : "automatic",
+      "actual_route" : "automatic",
+      "route_matches" : true,
+      "expected_fraud_risk" : "low",
+      "actual_fraud_risk" : "low",
+      "fraud_risk_matches" : true,
+      "required_citations" : [ "C-01", "C-05" ],
+      "actual_citations" : [ "ev-form-incident-date", "ev-form-incident-type", "ev-policy-coverage-status", "ev-pdf-estimate-amount", "ev-image-rear-bumper-damage", "ev-policy-deductible", "C-01", "C-05" ],
+      "missing_required_citations" : [ ],
+      "citations_satisfied" : true,
+      "all_citations_resolve" : true,
+      "fraud_score" : 0.12,
+      "fraud_signals" : [ "Aucun signal de fraude declenche ; le score reflete le taux de base du portefeuille (0.12)." ],
+      "eligible_amount_eur" : 2000,
+      "expected_eligible_amount_eur" : 2000,
+      "eligible_amount_matches" : true,
+      "confidence" : 0.96,
+      "error_states" : [ ],
+      "latency_ms" : 7,
+      "estimated_cost_eur" : 4.0E-4,
+      "evidence_count" : 14,
+      "consistency_status" : "consistent"
+    }, {
+      "claim_id" : "CLM-HOLD-002",
+      "expected_decision" : "not_covered",
+      "actual_decision" : "not_covered",
+      "decision_matches" : true,
+      "expected_route" : "automatic",
+      "actual_route" : "automatic",
+      "route_matches" : true,
+      "expected_fraud_risk" : "low",
+      "actual_fraud_risk" : "low",
+      "fraud_risk_matches" : true,
+      "required_citations" : [ "C-01" ],
+      "actual_citations" : [ "ev-form-incident-date", "ev-policy-period", "C-01" ],
+      "missing_required_citations" : [ ],
+      "citations_satisfied" : true,
+      "all_citations_resolve" : true,
+      "fraud_score" : 0.12,
+      "fraud_signals" : [ "Aucun signal de fraude declenche ; le score reflete le taux de base du portefeuille (0.12)." ],
+      "eligible_amount_eur" : 0,
+      "eligible_amount_matches" : true,
+      "confidence" : 0.9,
+      "error_states" : [ ],
+      "latency_ms" : 7,
+      "estimated_cost_eur" : 4.0E-4,
+      "evidence_count" : 14,
+      "consistency_status" : "inconsistent"
+    }, {
+      "claim_id" : "CLM-HOLD-003",
+      "expected_decision" : "undetermined",
+      "actual_decision" : "undetermined",
+      "decision_matches" : true,
+      "expected_route" : "human_review",
+      "actual_route" : "human_review",
+      "route_matches" : true,
+      "expected_fraud_risk" : "unknown",
+      "actual_fraud_risk" : "unknown",
+      "fraud_risk_matches" : true,
+      "required_citations" : [ "C-03" ],
+      "actual_citations" : [ "ev-form-incident-type", "ev-form-attachment-inventory", "ev-form-declared-amount", "C-03" ],
+      "missing_required_citations" : [ ],
+      "citations_satisfied" : true,
+      "all_citations_resolve" : true,
+      "fraud_score" : 0.208,
+      "fraud_signals" : [ "Dommage non verifiable (poids 0.10) : Aucune image exploitable pour corroborer un dommage de collision. Ce signal traduit une incertitude, pas une suspicion." ],
+      "eligible_amount_matches" : true,
+      "confidence" : 0.45,
+      "error_states" : [ "needs_human_review" ],
+      "latency_ms" : 3,
+      "estimated_cost_eur" : 4.0E-4,
+      "evidence_count" : 13,
+      "consistency_status" : "ambiguous"
+    }, {
+      "claim_id" : "CLM-HOLD-004",
+      "expected_decision" : "not_covered",
+      "actual_decision" : "not_covered",
+      "decision_matches" : true,
+      "expected_route" : "automatic",
+      "actual_route" : "automatic",
+      "route_matches" : true,
+      "expected_fraud_risk" : "low",
+      "actual_fraud_risk" : "low",
+      "fraud_risk_matches" : true,
+      "required_citations" : [ "C-02" ],
+      "actual_citations" : [ "ev-form-incident-type", "ev-policy-coverage-status", "C-02" ],
+      "missing_required_citations" : [ ],
+      "citations_satisfied" : true,
+      "all_citations_resolve" : true,
+      "fraud_score" : 0.12,
+      "fraud_signals" : [ "Aucun signal de fraude declenche ; le score reflete le taux de base du portefeuille (0.12)." ],
+      "eligible_amount_eur" : 0,
+      "eligible_amount_matches" : true,
+      "confidence" : 0.95,
+      "error_states" : [ ],
+      "latency_ms" : 3,
+      "estimated_cost_eur" : 4.0E-4,
+      "evidence_count" : 13,
+      "consistency_status" : "consistent"
+    }, {
+      "claim_id" : "CLM-HOLD-005",
+      "expected_decision" : "undetermined",
+      "actual_decision" : "undetermined",
+      "decision_matches" : true,
+      "expected_route" : "human_review",
+      "actual_route" : "human_review",
+      "route_matches" : true,
+      "expected_fraud_risk" : "unknown",
+      "actual_fraud_risk" : "unknown",
+      "fraud_risk_matches" : true,
+      "required_citations" : [ ],
+      "actual_citations" : [ "ev-form-incident-type", "ev-policy-coverage-status", "ev-form-attachment-inventory", "C-03" ],
+      "missing_required_citations" : [ ],
+      "citations_satisfied" : true,
+      "all_citations_resolve" : true,
+      "fraud_score" : 0.12,
+      "fraud_signals" : [ "Aucun signal de fraude declenche ; le score reflete le taux de base du portefeuille (0.12)." ],
+      "eligible_amount_matches" : true,
+      "confidence" : 0.4,
+      "error_states" : [ "needs_human_review" ],
+      "latency_ms" : 2,
+      "estimated_cost_eur" : 4.0E-4,
+      "evidence_count" : 9,
+      "consistency_status" : "consistent"
+    }, {
+      "claim_id" : "CLM-HOLD-006",
+      "expected_decision" : "undetermined",
+      "actual_decision" : "undetermined",
+      "decision_matches" : true,
+      "expected_route" : "fraud_review",
+      "actual_route" : "fraud_review",
+      "route_matches" : true,
+      "expected_fraud_risk" : "high",
+      "actual_fraud_risk" : "high",
+      "fraud_risk_matches" : true,
+      "required_citations" : [ "C-04" ],
+      "actual_citations" : [ "ev-form-incident-type", "ev-policy-coverage-status", "ev-form-declared-amount", "ev-pdf-estimate-amount", "ev-image-light-scratch-damage", "C-01", "C-04" ],
+      "missing_required_citations" : [ ],
+      "citations_satisfied" : true,
+      "all_citations_resolve" : true,
+      "fraud_score" : 0.7,
+      "fraud_signals" : [ "Surestimation du prejudice (poids 0.35) : Montant declare 2600 EUR contre 1100 EUR au devis, soit +136%.", "Contradiction materielle (poids 0.30) : Contradictions relevees : Le montant declare (2600 EUR) s'ecarte de 136% du devis documente (1100 EUR) [ev-form-declared-amount vs ev-pdf-estimate-amount]. Le montant reclame (2600 EUR) depasse ce qu'un dommage de severite 'minor' explique [ev-image-light-scratch-damage vs ev-form-declared-amount].", "Dommage observe insuffisant (poids 0.25) : Severite observee 'minor' alors que 2600 EUR sont reclames." ],
+      "eligible_amount_matches" : true,
+      "confidence" : 0.55,
+      "error_states" : [ "needs_human_review" ],
+      "latency_ms" : 6,
+      "estimated_cost_eur" : 4.0E-4,
+      "evidence_count" : 14,
+      "consistency_status" : "inconsistent"
+    }, {
+      "claim_id" : "CLM-HOLD-007",
+      "expected_decision" : "covered",
+      "actual_decision" : "covered",
+      "decision_matches" : true,
+      "expected_route" : "automatic",
+      "actual_route" : "automatic",
+      "route_matches" : true,
+      "expected_fraud_risk" : "low",
+      "actual_fraud_risk" : "low",
+      "fraud_risk_matches" : true,
+      "required_citations" : [ "C-01", "C-05" ],
+      "actual_citations" : [ "ev-form-incident-date", "ev-form-incident-type", "ev-policy-coverage-status", "ev-pdf-estimate-amount", "ev-image-rear-bumper-damage", "ev-policy-deductible", "C-01", "C-05" ],
+      "missing_required_citations" : [ ],
+      "citations_satisfied" : true,
+      "all_citations_resolve" : true,
+      "fraud_score" : 0.12,
+      "fraud_signals" : [ "Aucun signal de fraude declenche ; le score reflete le taux de base du portefeuille (0.12)." ],
+      "eligible_amount_eur" : 2150,
+      "expected_eligible_amount_eur" : 2150,
+      "eligible_amount_matches" : true,
+      "confidence" : 0.96,
+      "error_states" : [ ],
+      "latency_ms" : 6,
+      "estimated_cost_eur" : 4.0E-4,
+      "evidence_count" : 14,
+      "consistency_status" : "consistent"
+    }, {
+      "claim_id" : "CLM-HOLD-008",
+      "expected_decision" : "undetermined",
+      "actual_decision" : "undetermined",
+      "decision_matches" : true,
+      "expected_route" : "fraud_review",
+      "actual_route" : "fraud_review",
+      "route_matches" : true,
+      "actual_fraud_risk" : "medium",
+      "fraud_risk_matches" : true,
+      "required_citations" : [ "C-04" ],
+      "actual_citations" : [ "ev-form-incident-type", "ev-policy-coverage-status", "ev-image-front-no-visible-damage-clear", "ev-form-declared-amount", "C-01", "C-04" ],
+      "missing_required_citations" : [ ],
+      "citations_satisfied" : true,
+      "all_citations_resolve" : true,
+      "fraud_score" : 0.538,
+      "fraud_signals" : [ "Contradiction materielle (poids 0.30) : Contradictions relevees : Aucun dommage visible sur les images alors que 3000 EUR sont reclames [ev-image-front-no-visible-damage-clear vs ev-form-declared-amount].", "Dommage observe insuffisant (poids 0.25) : Severite observee 'none' alors que 3000 EUR sont reclames." ],
+      "eligible_amount_matches" : true,
+      "confidence" : 0.55,
+      "error_states" : [ "needs_human_review" ],
+      "latency_ms" : 6,
+      "estimated_cost_eur" : 4.0E-4,
+      "evidence_count" : 14,
+      "consistency_status" : "inconsistent"
+    } ]
+  },
+  "sensitivity" : {
+    "method" : "Each fraud weight x0.75 and x1.25, each risk threshold -0.05 and +0.05, one at a time; a case counts as changed when its decision, route or risk band moves.",
+    "cases_per_run" : 12,
+    "runs" : 18,
+    "perturbations_with_changes" : 0,
+    "perturbations" : [ {
+      "parameter" : "weight ESTIMATE_PREDATES_INCIDENT",
+      "baseline" : 0.4,
+      "tested" : 0.3,
+      "changed_cases" : [ ]
+    }, {
+      "parameter" : "weight ESTIMATE_PREDATES_INCIDENT",
+      "baseline" : 0.4,
+      "tested" : 0.5,
+      "changed_cases" : [ ]
+    }, {
+      "parameter" : "weight AMOUNT_MISMATCH",
+      "baseline" : 0.35,
+      "tested" : 0.262,
+      "changed_cases" : [ ]
+    }, {
+      "parameter" : "weight AMOUNT_MISMATCH",
+      "baseline" : 0.35,
+      "tested" : 0.438,
+      "changed_cases" : [ ]
+    }, {
+      "parameter" : "weight DAMAGE_SEVERITY_MISMATCH",
+      "baseline" : 0.25,
+      "tested" : 0.188,
+      "changed_cases" : [ ]
+    }, {
+      "parameter" : "weight DAMAGE_SEVERITY_MISMATCH",
+      "baseline" : 0.25,
+      "tested" : 0.313,
+      "changed_cases" : [ ]
+    }, {
+      "parameter" : "weight UNWITNESSED_INCIDENT",
+      "baseline" : 0.2,
+      "tested" : 0.15,
+      "changed_cases" : [ ]
+    }, {
+      "parameter" : "weight UNWITNESSED_INCIDENT",
+      "baseline" : 0.2,
+      "tested" : 0.25,
+      "changed_cases" : [ ]
+    }, {
+      "parameter" : "weight RECENT_POLICY",
+      "baseline" : 0.15,
+      "tested" : 0.112,
+      "changed_cases" : [ ]
+    }, {
+      "parameter" : "weight RECENT_POLICY",
+      "baseline" : 0.15,
+      "tested" : 0.188,
+      "changed_cases" : [ ]
+    }, {
+      "parameter" : "weight UNVERIFIABLE_DAMAGE",
+      "baseline" : 0.1,
+      "tested" : 0.075,
+      "changed_cases" : [ ]
+    }, {
+      "parameter" : "weight UNVERIFIABLE_DAMAGE",
+      "baseline" : 0.1,
+      "tested" : 0.125,
+      "changed_cases" : [ ]
+    }, {
+      "parameter" : "weight MATERIAL_CONTRADICTION",
+      "baseline" : 0.3,
+      "tested" : 0.225,
+      "changed_cases" : [ ]
+    }, {
+      "parameter" : "weight MATERIAL_CONTRADICTION",
+      "baseline" : 0.3,
+      "tested" : 0.375,
+      "changed_cases" : [ ]
+    }, {
+      "parameter" : "threshold medium",
+      "baseline" : 0.35,
+      "tested" : 0.3,
+      "changed_cases" : [ ]
+    }, {
+      "parameter" : "threshold high",
+      "baseline" : 0.65,
+      "tested" : 0.6,
+      "changed_cases" : [ ]
+    }, {
+      "parameter" : "threshold medium",
+      "baseline" : 0.35,
+      "tested" : 0.4,
+      "changed_cases" : [ ]
+    }, {
+      "parameter" : "threshold high",
+      "baseline" : 0.65,
+      "tested" : 0.7,
+      "changed_cases" : [ ]
+    } ],
+    "margins" : [ {
+      "claim_id" : "CLM-HOLD-006",
+      "fraud_score" : 0.7,
+      "nearest_threshold" : 0.65,
+      "margin" : 0.05
+    }, {
+      "claim_id" : "CLM-HOLD-008",
+      "fraud_score" : 0.538,
+      "nearest_threshold" : 0.65,
+      "margin" : 0.112
+    }, {
+      "claim_id" : "CLM-HOLD-003",
+      "fraud_score" : 0.208,
+      "nearest_threshold" : 0.35,
+      "margin" : 0.142
+    }, {
+      "claim_id" : "CLM-SYN-003",
+      "fraud_score" : 0.856,
+      "nearest_threshold" : 0.65,
+      "margin" : 0.206
+    }, {
+      "claim_id" : "CLM-SYN-001",
+      "fraud_score" : 0.12,
+      "nearest_threshold" : 0.35,
+      "margin" : 0.23
+    }, {
+      "claim_id" : "CLM-SYN-002",
+      "fraud_score" : 0.12,
+      "nearest_threshold" : 0.35,
+      "margin" : 0.23
+    }, {
+      "claim_id" : "CLM-SYN-004",
+      "fraud_score" : 0.12,
+      "nearest_threshold" : 0.35,
+      "margin" : 0.23
+    }, {
+      "claim_id" : "CLM-HOLD-001",
+      "fraud_score" : 0.12,
+      "nearest_threshold" : 0.35,
+      "margin" : 0.23
+    }, {
+      "claim_id" : "CLM-HOLD-002",
+      "fraud_score" : 0.12,
+      "nearest_threshold" : 0.35,
+      "margin" : 0.23
+    }, {
+      "claim_id" : "CLM-HOLD-004",
+      "fraud_score" : 0.12,
+      "nearest_threshold" : 0.35,
+      "margin" : 0.23
+    }, {
+      "claim_id" : "CLM-HOLD-005",
+      "fraud_score" : 0.12,
+      "nearest_threshold" : 0.35,
+      "margin" : 0.23
+    }, {
+      "claim_id" : "CLM-HOLD-007",
+      "fraud_score" : 0.12,
+      "nearest_threshold" : 0.35,
+      "margin" : 0.23
+    } ]
   }
 }

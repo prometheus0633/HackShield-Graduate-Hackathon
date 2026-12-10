@@ -86,6 +86,7 @@ produces the same decision after a JSON round trip.
 | --- | --- | --- | --- |
 | `data/synthetic-dataset/` (4 claims, 4 policies, 5 clauses) | Primary evaluation set | Starter kit | Synthetic, provided |
 | `data/sample-claim/` (3 SVG images + repair estimate) | Demonstration, multi-image path | Starter kit | Synthetic, provided |
+| `data/holdout-dataset/` (8 claims, 3 policies, 3 SVG images, 4 estimates) | **Held-out evaluation set**, expected results committed before the first run | Written by the team from the contract wording | Synthetic, ours |
 | VehiDE | **Not used** in the submitted results | `data/vehide/README.md` | Apache 2.0 |
 
 We did not train on VehiDE. With two days we judged a complete, measured, fully traceable chain
@@ -106,7 +107,7 @@ unauthorised dataset is committed.
 | Clause retrieval | IDF-weighted lexical overlap + per-clause predicates | The score ranks and explains; predicates decide |
 | Fraud scoring | 7 weighted rules combined by noisy-OR | Bounded in [0,1] by construction, explainable per signal |
 | Portal | React 18, TypeScript, Vite; no UI library | Every decision is shown with its citations, one click from the evidence; served by the same jar |
-| Tests | JUnit 5, AssertJ, MockMvc — 48 tests | |
+| Tests | JUnit 5, AssertJ, MockMvc — 57 tests | |
 | LLM | Optional, OpenAI-compatible, letter rewriting only | Keeps control flow in code |
 
 ### Image analysis
@@ -155,16 +156,17 @@ implementation and left the kit's specification files untouched.
 
 | Added | Content |
 | --- | --- |
-| `backend/` | 80 Java source files, 9 test classes, 48 tests |
+| `backend/` | 85 Java source files, 12 test classes, 57 tests |
 | `frontend/` | React + TypeScript claims portal, built into the backend jar |
 | `README.md` | Install, run, architecture, API, vision-model integration |
 | `REPORT.md` | This report |
-| `results/` | Generated decisions, evidence stores, letters, evaluation report |
+| `data/holdout-dataset/` | Eight held-out synthetic claims (added; no kit file changed) |
+| `results/` | Generated decisions, evidence stores, letters, evaluation report, blind held-out run |
 | `docs/STARTER-KIT-README.md` | The original kit README, preserved |
 
 Unmodified: `BRIEF.md`, `ARCHITECTURE.md`, `EVALUATION.md`, `DATASETS.md`,
 `RESULTS_EXPECTATIONS.md`, `SUBMISSION.md`, `EVALUATOR_GUIDE.md`, `COLLABORATION.md`,
-`contracts/evidence-store.schema.json`, and all of `data/`.
+`contracts/evidence-store.schema.json`, and every starter-kit file under `data/`.
 
 Two accommodations were needed for the kit's own demo file, `data/sample-claim/claim.json`:
 
@@ -181,19 +183,31 @@ as bare path strings (`claims.json`) or as objects (`claim.json`), so neither sa
 ## 7. Test cases and experimental protocol
 
 ```bash
-cd backend && mvn test                                     # 48 tests
+cd backend && mvn test                                     # 57 tests
 cd backend && mvn spring-boot:run                          # then:
-curl -X POST "http://localhost:8080/api/evaluation/run?write_artefacts=true"
+curl -X POST "http://localhost:8080/api/evaluation/run?write_artefacts=true" \
+     -H "X-Reviewer-Token: $VERICLAIM_REVIEWER_TOKEN"
 ```
 
 Protocol: counters are reset, the four supplied cases are run through the complete pipeline in one
 process, and each outcome is compared against `data/synthetic-dataset/expected-results.json` — the
-organisers' file, read at runtime, never a restatement in our test sources. Configuration recorded
-with the run:
+organisers' file, read at runtime, never a restatement in our test sources.
+
+The four supplied cases are the **development set**: the rules were written against them. To measure
+generalisation, eight further synthetic claims (`data/holdout-dataset/`) were written from the
+contract wording, with their expected results and a one-line rationale each, and **committed before
+the pipeline was first run on them** (git commit `b67358f`, then the first run in `6781889`). They
+are scored apart and never merged into the development figures. A `null` expectation (one risk band
+the contract does not determine) is not scored. Finally, a sensitivity sweep re-runs all 12 cases
+with each fraud weight ×0.75 and ×1.25 and each risk threshold ±0.05, one at a time, and lists every
+case whose decision, route or risk band moves. Configuration recorded with the run:
 
 ```text
-fraud.base-rate=0.12, fraud.medium=0.35, fraud.high=0.65, amount-tolerance=0.2,
-min-automatic-confidence=0.7, damage-analyzer=svg-geometry (local), llm=disabled
+fraud.base-rate=0.12, fraud.medium=0.35, fraud.high=0.65, amount-tolerance=0.2, min-automatic-
+confidence=0.7, damage-analyzer=svg-geometry (local), llm=disabled,
+weights={ESTIMATE_PREDATES_INCIDENT=0.4, AMOUNT_MISMATCH=0.35, MATERIAL_CONTRADICTION=0.3,
+DAMAGE_SEVERITY_MISMATCH=0.25, UNWITNESSED_INCIDENT=0.2, RECENT_POLICY=0.15,
+UNVERIFIABLE_DAMAGE=0.1}
 ```
 
 Environment: JDK 21, single JVM, no network. Latencies are warm in-process figures and exclude JVM
@@ -204,10 +218,14 @@ startup.
 | Suite | Tests | Covers |
 | --- | ---: | --- |
 | `SyntheticCasesTest` | 8 | The four cases, citations, routing, fraud performance |
-| `PerturbationTest` | 6 | Missing file, invalid input, unsupported type, unreadable image, unknown policy, out-of-period |
+| `HoldoutAndSensitivityTest` | 4 | Held-out set scored apart, theft to a human, out-of-period not a fraud signal, silent sweep |
+| `PerturbationTest` | 7 | Missing file, invalid input, unsupported type, unreadable image, JPEG with no vision model, unknown policy, out-of-period |
 | `ExtractionAndCitationTest` | 14 | Amount formats, identifier rules, the citation guard, type inference |
 | `ai/SvgGeometryDamageAnalyzerTest` | 6 | Damage ratio, colour discrimination, path/area maths |
-| `ApiSmokeTest` | 7 | Every endpoint and the exact JSON field names |
+| `ApiSmokeTest` | 8 | Every endpoint, the exact JSON field names, reviewer-token refusals |
+| `PortalEndpointsTest` | 3 | Catalog, attachments served inert, undeclared files refused |
+| `ClaimJournalTest` | 2 | Journal round trip across a restart, torn last line skipped, off switch |
+| `agents/UnwitnessedMarkerTest` | 1 | Markers match whole words only |
 | `BlindArbiterIsolationTest` | 2 | Decision survives deletion of all attachments |
 | `DemoClaimTest` | 1 | The 3-image demo claim end to end |
 | `ExtractionAccuracyTest` | 1 | Field-level exact match, 28 fields |
@@ -218,10 +236,12 @@ startup.
 
 | Case | Expected | Produced | Route | Risk | Score | Eligible | Conf. | Evidence | Consistency | Latency |
 | --- | --- | --- | --- | --- | ---: | ---: | ---: | ---: | --- | ---: |
-| CLM-SYN-001 | covered | covered | automatic | low | 0.120 | €1 550 | 0.96 | 14 | consistent | 16 ms |
-| CLM-SYN-002 | undetermined | undetermined | human_review | unknown | 0.120 | — | 0.45 | 10 | ambiguous | 11 ms |
-| CLM-SYN-003 | undetermined | undetermined | fraud_review | high | 0.856 | — | 0.55 | 14 | inconsistent | 10 ms |
+| CLM-SYN-001 | covered | covered | automatic | low | 0.120 | €1 550 | 0.96 | 14 | consistent | 99 ms* |
+| CLM-SYN-002 | undetermined | undetermined | human_review | unknown | 0.120 | — | 0.45 | 10 | ambiguous | 8 ms |
+| CLM-SYN-003 | undetermined | undetermined | fraud_review | high | 0.856 | — | 0.55 | 14 | inconsistent | 14 ms |
 | CLM-SYN-004 | not_covered | not_covered | automatic | low | 0.120 | €0 | 0.95 | 13 | inconsistent | 4 ms |
+
+\* The first claim after the JVM starts pays for class loading and JIT warm-up.
 
 ### Decision and routing
 
@@ -280,12 +300,32 @@ from the rule weights before the cases were run, not tuned to them.
 
 | Metric | Value |
 | --- | --- |
-| Mean latency | 10.25 ms |
-| p50 / p95 / max latency | 10 ms / 16 ms / 16 ms |
+| Mean latency | 31.25 ms (first claim after a cold start 99 ms; the others 4–14 ms) |
+| p50 / p95 / max latency | 8 ms / 99 ms / 99 ms |
 | Per-agent failure rate | form 0%, document 0%, image 0%, policy 0% (4 invocations each) |
 | Estimated cost per claim | **€0.0004** (fully local) |
 | Estimated cost with a hosted vision model | ~€0.0025 per image analysed |
 | Estimated cost with letter rewriting | +~€0.0038 per claim |
+
+### Held-out set (generalisation)
+
+| Run | Fully correct | Decision | Route | Fraud risk | Payout | Fraud P / R / F1 |
+| --- | --- | --- | --- | --- | --- | --- |
+| **First, blind** (`results/holdout-first-run.json`) | **6/8 (75%)** | 7/8 | **8/8** | 5/7 | 2/2 | 1.00 / 1.00 / 1.00 |
+| After the two fixes below (no longer blind) | 8/8 | 8/8 | 8/8 | 7/7 | 2/2 | 1.00 / 1.00 / 1.00 |
+
+**The blind 75% is the generalisation figure we stand behind.** The re-run only shows the fixes
+hold; once a set has prompted a fix it is no longer held out. Routing was right on every held-out
+case from the first run, including both fraud escalations (an amount 2.4× the estimate on a light
+scratch, and a photograph of an intact bumper against a bumper repair) with no false alarm.
+
+### Weight sensitivity
+
+0 of 18 perturbations (each of 7 weights ×0.75 / ×1.25, each of 2 thresholds ±0.05) change the
+decision, route or risk band of any of the 12 cases. The closest case to a threshold is CLM-HOLD-006
+(score 0.700, 0.05 above the 0.65 fraud-review threshold); then CLM-HOLD-008 (0.538) and CLM-HOLD-003
+(0.208, 0.14 from the 0.35 medium threshold). The outcomes do not hinge on the exact hand-set
+weights; that is not evidence that the weights are right, which only labelled data could give.
 
 ## 9. Correct predictions, errors and false positives
 
@@ -308,7 +348,22 @@ estimate (+430%), the observed severity is `moderate`, and the description conta
 "overnight". The decision is `undetermined` routed to `fraud_review`, and the explanation states
 that the signals are indications to verify, not proof of fraud.
 
-**No false positives or false negatives** on the supplied set.
+**No false positives or false negatives** on the supplied set, nor on the held-out set.
+
+**Two errors the held-out set found.** On its first, blind run:
+
+- *CLM-HOLD-005, a theft.* The policy lists a theft guarantee, but the contract wording only sets
+  conditions for collision damage. The arbiter fell through to its "payable claim" step and declared
+  the theft **covered** with a collision explanation (it still routed it to a human, on low
+  confidence). Fixed: a guarantee no clause governs is now `undetermined`, routed to a human, with
+  fraud risk `unknown`.
+- *CLM-HOLD-002, an incident before the policy started.* Correctly refused under C-01, but the
+  out-of-period date was also counted as a material contradiction in the fraud score (0.384,
+  `medium`). That broke our own rule that exposure-driven signals stay silent when there is nothing
+  to pay. Fixed: those signals now also require the policy to be in force.
+
+Neither error would have been found on the four supplied cases, which is exactly why a held-out set
+was needed.
 
 **A near-miss worth reporting.** CLM-SYN-004 shares the repair estimate (€1 850) with the other
 cases while declaring €3 100, so the consistency auditor correctly records an amount contradiction
@@ -321,7 +376,8 @@ to pay.
 
 ## 10. Processing time, cost and limitations
 
-Mean 10.25 ms per claim, p95 16 ms, fully local, €0.0004 per claim. The agents run in parallel on
+Mean 31.25 ms per claim on a freshly started JVM — 99 ms for the first claim (class loading and
+JIT warm-up), 4–14 ms for the others — fully local, €0.0004 per claim. The agents run in parallel on
 virtual threads, so wall-clock time is bounded by the slowest modality rather than their sum. A
 hosted vision model would dominate both latency and cost.
 
@@ -334,9 +390,15 @@ hosted vision model would dominate both latency and cost.
   synthetic book, not an actuarial model.
 - Clause retrieval is lexical, not semantic; a newly added clause is retrieved and ranked but is not
   decisive until a predicate is written for it.
-- Four cases cannot support meaningful fraud-performance statistics.
-- Claims are held in memory; a restart clears them.
-- The fraud weights are expert-set, not learned, because no labelled fraud data was available.
+- Twelve synthetic cases cannot support meaningful fraud-performance statistics, and the held-out
+  set stopped being blind once its two errors were fixed.
+- The fraud weights are expert-set, not learned, because no labelled fraud data was available. The
+  sweep shows the outcomes do not hinge on them within ±25 %; it does not show they are right.
+- Unwitnessed-incident detection is keyword-based (whole words, configurable); a reworded
+  description evades it, which is why it is the lightest-weighted signal.
+- Claims and reviews persist as a journal replayed at startup (`backend/var/`), not a database:
+  sound for one instance, not for several writing at once.
+- Reviewer actions require one shared token (`VERICLAIM_REVIEWER_TOKEN`), not user accounts.
 - No audio modality is implemented; the schema and dispatcher already accommodate it.
 
 **Degradation is tested, not assumed.** With the vision service configured but unreachable, the
@@ -361,7 +423,8 @@ solved it without a back channel.
 - Learn the fraud weights from labelled history, keeping the per-signal attribution; calibrate the
   score so it reads as a probability.
 - Add the audio modality, already accommodated by the schema.
-- Persist claims and reviewer verdicts to measure machine/reviewer agreement over time — the
-  endpoint and the agreement metric exist but need volume to be meaningful.
-- Evaluate on cases not used while developing the rules; the present four were the development set,
-  which is the main threat to the accuracy figures above.
+- Measure machine/reviewer agreement over time: verdicts now persist across restarts, but the
+  agreement metric needs volume to be meaningful.
+- Grow the held-out set, and keep a fresh blind slice for each round of fixes so a blind figure
+  always exists.
+- Replace the shared reviewer token with per-reviewer accounts once there is an identity provider.
