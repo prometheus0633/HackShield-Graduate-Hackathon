@@ -7,6 +7,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
@@ -43,6 +44,14 @@ public class ApiExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiError> unexpected(Exception e) {
+        // Spring's own client errors (unknown path, wrong method, unsupported media type...) carry
+        // their status; reporting them as internal errors would blame the server for a bad request.
+        if (e instanceof ErrorResponse clientError && clientError.getStatusCode().is4xxClientError()) {
+            int status = clientError.getStatusCode().value();
+            return ResponseEntity.status(status)
+                    .body(ApiError.of(status == 404 ? "not_found" : "invalid_input",
+                            clientError.getBody().getDetail()));
+        }
         log.error("Unhandled error", e);
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(ApiError.of("internal_error",

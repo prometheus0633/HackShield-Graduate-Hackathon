@@ -15,7 +15,7 @@
 | Member 2 | *(filled in the submitted PDF — AI / vision)* |
 | Repository | https://github.com/prometheus0633/HackShield-Graduate-Hackathon |
 | Branch | `BRANCH_SQUAD_2_agents` |
-| Commit evaluated | `86075d4` (the code the figures in `results/` were regenerated on; later commits add the separate AI service and documentation only) |
+| Commit evaluated | `86075d4` (the code the figures in `results/` were generated on). Re-run on the final code on 2026-12-10: every decision, route, score, amount and citation identical; only the timings differ |
 
 ## 2. Project description
 
@@ -87,6 +87,7 @@ produces the same decision after a JSON round trip.
 | `data/synthetic-dataset/` (4 claims, 4 policies, 5 clauses) | Primary evaluation set | Starter kit | Synthetic, provided |
 | `data/sample-claim/` (3 SVG images + repair estimate) | Demonstration, multi-image path | Starter kit | Synthetic, provided |
 | `data/holdout-dataset/` (8 claims, 3 policies, 3 SVG images, 4 estimates) | **Held-out evaluation set**, expected results committed before the first run | Written by the team from the contract wording | Synthetic, ours |
+| `data/real-test/` (4 claims, 4 repair estimates, 4 photographs) | **Real-photo test of the vision model**; two claims deliberately inflated | Claims and estimates written by the team; photos from Wikimedia Commons, downloaded by `fetch-photos.sh`, not committed | Ours; photos CC BY 2.0 / 3.0 / 4.0 and CC BY-SA 4.0 (credits in `data/real-test/README.md`) |
 | VehiDE | **Not used** in the submitted results | `data/vehide/README.md` | Apache 2.0 |
 
 We did not train on VehiDE. With two days we judged a complete, measured, fully traceable chain
@@ -104,10 +105,12 @@ unauthorised dataset is committed.
 | Contract validation | `networknt/json-schema-validator` against the kit's own schema | The contract on disk stays the single source of truth |
 | PDF extraction | Apache PDFBox 3.0 | Real PDFs, not just the kit's text file |
 | Image analysis | Custom SVG geometry analyzer | Measures the illustration instead of recognising its name |
+| Photographs | `qwen3-vl:2b-instruct-q4_K_M` vision-language model, run locally by Ollama on CPU, through the Python AI service | Runs offline on a laptop; structured JSON output; one model for text and images |
+| AI service | Python 3.12+, FastAPI, Pydantic, PDF parsing, Tesseract OCR, BM25 retrieval | Evidence extraction only; it never decides |
 | Clause retrieval | IDF-weighted lexical overlap + per-clause predicates | The score ranks and explains; predicates decide |
 | Fraud scoring | 7 weighted rules combined by noisy-OR | Bounded in [0,1] by construction, explainable per signal |
 | Portal | React 18, TypeScript, Vite; no UI library | Every decision is shown with its citations, one click from the evidence; served by the same jar |
-| Tests | JUnit 5, AssertJ, MockMvc — 72 tests | |
+| Tests | JUnit 5, AssertJ, MockMvc — 73 tests | |
 | LLM | Optional, OpenAI-compatible, letter rewriting only | Keeps control flow in code |
 
 ### Image analysis
@@ -156,13 +159,16 @@ implementation and left the kit's specification files untouched.
 
 | Added | Content |
 | --- | --- |
-| `backend/` | 88 Java source files, 16 test classes, 72 tests |
+| `backend/` | 88 Java source files, 16 test classes, 73 tests |
 | `frontend/` | React + TypeScript claims portal, built into the backend jar |
 | `ai-service/` | Python FastAPI evidence-extraction service (forms, documents with OCR, vision-model images, clause retrieval); 99 tests; all four endpoints wired to the Java pipeline, off by default |
 | `contracts/*.schema.json`, `contracts/examples/` (new files only) | The AI service's request/response contracts and OpenAPI description |
-| `README.md` | Install, run, architecture, API, vision-model integration |
+| `README.md` | Step-by-step installation, running, use of the portal, tests, troubleshooting |
+| `docs/PROJECT_DOCUMENTATION.md` | How the code works, with excerpts; API and configuration reference; difficulties |
 | `REPORT.md` | This report |
+| `run-all.sh` | One command that starts Ollama, the AI service and the backend, connected |
 | `data/holdout-dataset/` | Eight held-out synthetic claims (added; no kit file changed) |
+| `data/real-test/` | Four claims around real photographs, with a download script for the photos |
 | `results/` | Generated decisions, evidence stores, letters, evaluation report, blind held-out run |
 | `docs/STARTER-KIT-README.md` | The original kit README, preserved |
 
@@ -185,7 +191,7 @@ as bare path strings (`claims.json`) or as objects (`claim.json`), so neither sa
 ## 7. Test cases and experimental protocol
 
 ```bash
-cd backend && mvn test                                     # 72 tests
+cd backend && mvn test                                     # 73 tests
 cd backend && mvn spring-boot:run                          # then:
 curl -X POST "http://localhost:8080/api/evaluation/run?write_artefacts=true" \
      -H "X-Reviewer-Token: $VERICLAIM_REVIEWER_TOKEN"
@@ -224,7 +230,7 @@ startup.
 | `PerturbationTest` | 7 | Missing file, invalid input, unsupported type, unreadable image, JPEG with no vision model, unknown policy, out-of-period |
 | `ExtractionAndCitationTest` | 14 | Amount formats, identifier rules, the citation guard, type inference |
 | `ai/SvgGeometryDamageAnalyzerTest` | 6 | Damage ratio, colour discrimination, path/area maths |
-| `ApiSmokeTest` | 8 | Every endpoint, the exact JSON field names, reviewer-token refusals |
+| `ApiSmokeTest` | 9 | Every endpoint, the exact JSON field names, reviewer-token refusals, client errors kept as 4xx |
 | `PortalEndpointsTest` | 3 | Catalog, attachments served inert, undeclared files refused |
 | `ClaimJournalTest` | 2 | Journal round trip across a restart, torn last line skipped, off switch |
 | `agents/UnwitnessedMarkerTest` | 1 | Markers match whole words only |
@@ -333,6 +339,39 @@ decision, route or risk band of any of the 12 cases. The closest case to a thres
 (0.208, 0.14 from the 0.35 medium threshold). The outcomes do not hinge on the exact hand-set
 weights; that is not evidence that the weights are right, which only labelled data could give.
 
+### AI service against the backend (second opinion)
+
+With the AI service connected but no model installed, on the 12 cases: 548 requests, all HTTP 200;
+79 points of agreement and 2 disagreements. Both disagreements are the same difference of
+interpretation: for CLM-SYN-004 and CLM-HOLD-003, which have a repair estimate but no photograph,
+the service counts the estimate as reasonable evidence of the damage under C-03, while VeriClaim
+requires an image. Decisions and scores are unchanged, 4/4 and 8/8. The service's own extraction
+evaluation: 27/27 annotated fields exact, clause retrieval recall 1.0, citation validity 1.0.
+
+### Real photographs and the vision model
+
+The supplied and held-out sets only contain SVG illustrations, which cannot show whether a model
+sees damage. We built four claims around real photographs (`data/real-test/`) and ran them through
+the complete stack with the vision model on: `qwen3-vl:2b-instruct-q4_K_M`, CPU, 12 threads,
+512 px images, repeat penalty 1.15. Two of the claims are deliberately inflated.
+
+| Claim | The photo really shows | Claimed | The model saw | Outcome | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| CLM-REAL-001 | Nissan, front left crushed | €6 800 | Front left wing and door, severe | Covered, €6 500, automatic | correct |
+| CLM-REAL-002 | RAV4, dented hood and shattered windscreen | €3 400 | Windscreen and front left wing, moderate | Covered, €3 000, automatic | correct |
+| CLM-REAL-003 | BMW, only the right mirror broken | €7 600, four parts | Right mirror, **severe** | Covered, **€7 300**, automatic | **wrong: inflated claim paid** |
+| CLM-REAL-004 | Camry, no damage | €4 800 | Wheel and boot, minor (invented) | Fraud review, score 0.538 | flagged, for the wrong reason |
+
+**2 of 4 correct, about 100 s per claim.** The model found damage where there was damage and placed
+it correctly on both damaged cars. It cannot judge severity, though: calling a broken mirror
+`severe` lifts the amount ceiling of `DAMAGE_SEVERITY_MISMATCH`, so the inflated claim raised no
+signal. It also invented damage on an undamaged car. CLM-REAL-004 was still caught, because the
+estimate's repair zone did not match where the model placed the damage and the minor severity did
+not explain €4 800. Four photographs show a direction, not a rate.
+
+A larger model, `qwen2.5vl:7b`, could not be measured: the test machine, a virtual machine, went down
+twice while loading it. Its setup is documented for a stronger machine.
+
 ## 9. Correct predictions, errors and false positives
 
 **Correct, and for the right reason.** CLM-SYN-001 is covered automatically and the eligible amount
@@ -371,6 +410,19 @@ that the signals are indications to verify, not proof of fraud.
 Neither error would have been found on the four supplied cases, which is exactly why a held-out set
 was needed.
 
+**Errors with real photographs.** CLM-REAL-003 is a **false negative**: a broken mirror, claimed as
+€7 600 of right-side damage, was paid €7 300 automatically because the vision model rated the
+mirror `severe`. Two weaknesses combined. The model's severity is not reliable, and the repair-zone
+check only asks whether the estimate and the photo overlap (the mirror is in both), not whether the
+estimate lists far more parts than the photo shows. CLM-REAL-004 is right for the wrong reason: the
+model invented minor damage on an undamaged car, and the claim was escalated only because that
+invented damage was too small for the amount and in the wrong place.
+
+**A failure handled safely.** Before we added a repeat penalty, the model looped on the Nissan photo
+(CLM-REAL-001), repeating one damaged part until its answer was truncated. The service rejected the
+truncated answer, no image evidence was produced, and the claim went to human review under C-03
+instead of being paid or refused on a guess.
+
 **A near-miss worth reporting.** CLM-SYN-004 shares the repair estimate (€1 850) with the other
 cases while declaring €3 100, so the consistency auditor correctly records an amount contradiction
 and the file's status is `inconsistent`. An early version of the rule book scored it 0.472 (`medium`)
@@ -406,17 +458,19 @@ hosted vision model would dominate both latency and cost.
   sound for one instance, not for several writing at once.
 - Reviewer actions require one shared token (`VERICLAIM_REVIEWER_TOKEN`), not user accounts.
 - No audio modality is implemented; the schema and dispatcher already accommodate it.
-- The Python AI service (`ai-service/`) is wired in, **off by default** (`VERICLAIM_AI_SERVICE_URL`).
-  Its `/extract/image` is the primary image analyzer: the `vehicle_damage` observation becomes the
-  image evidence (worst part severity; "cannot tell", poor quality or no model fall through to the
-  geometry analyzer or to a human). `/extract/form`, `/extract/document` and `/analyze/contract` give
-  a second opinion recorded in each claim's trace, never a vote on the decision. Against the real
-  service on the 12 cases: 548 requests, all HTTP 200; 79 points of agreement, 2 disagreements, both
-  the same difference of interpretation (an estimate without a photograph satisfies C-03 for the
-  service, not for VeriClaim); scores unchanged. The vision model (`qwen3-vl:2b`, CPU) was run on the
-  AI developer's machine: it answered 3 of 6 image attempts, 8.5–68.5 s each
-  (`ai-service/LOCAL_MODEL_TEST_REPORT.md`). Its accuracy on the held-out images is not measured, so
-  every figure in this report comes from the geometry analyzer.
+- The Python AI service (`ai-service/`) is connected by `run-all.sh`, and **off** when the backend is
+  started alone. Its `/extract/image` is the primary image analyzer; `/extract/form`,
+  `/extract/document` and `/analyze/contract` give a second opinion recorded in each claim's trace,
+  never a vote on the decision. All the figures for the supplied and held-out sets come from the
+  backend alone (geometry analyzer), so that they are reproducible without a model.
+- The vision model is a general 2B vision-language model, not a damage detector. On four real
+  photographs it judged 2 correctly, rated a broken mirror `severe` and invented damage on an
+  undamaged car. Its observation should not be the only basis for an automatic payout.
+- On CPU, the vision model takes about 15–60 s per photograph and needs about 2 GB of RAM. With the
+  vision model on, replaying the claim journal at startup sends every earlier photo back through the
+  model; `VERICLAIM_STORE_DIR=none` avoids it.
+- The repair-zone check tests overlap between the estimate and the photos, not whether the estimate
+  lists more parts than the photos show.
 
 **Degradation is tested, not assumed.** With the vision service configured but unreachable, the
 router falls back to the geometry analyzer and the claim is decided identically. With no analyzer
@@ -433,10 +487,30 @@ challenge was keeping the arbiter genuinely blind while still giving it the dedu
 documented amount it needs; projecting the policy into the EvidenceStore as citable contract evidence
 solved it without a back channel.
 
+The third challenge was **running a vision model on a CPU-only virtual machine**. Each problem was
+found in the logs and fixed in turn:
+
+- the backend replays its claim journal at startup, which sent every earlier photo back through the
+  model and queued new claims for an hour (fixed by starting with `VERICLAIM_STORE_DIR=none`);
+- each photo took about 150 s to read on 4 threads at 768 px (12 threads and 512 px brought it to
+  15–60 s);
+- at temperature 0 the 2B model looped on a busy photo until its answer was truncated, even with the
+  limit doubled (a repeat penalty of 1.15, now the `OLLAMA_REPEAT_PENALTY` setting, fixed it);
+- disk and memory were short: we unpacked only the CPU libraries of Ollama (79 MB), and a 7B model
+  could not be loaded at all.
+
+Integrating the Java pipeline with a Python service developed in parallel was handled through a
+written contract (`ai-service/JAVA_HANDOFF.md`, the schemas in `contracts/`) and a backend test that
+serves the service's own published example answers.
+
 **Future improvements.**
 
-- Serve a VehiDE-trained detector behind `AiDamageAnalyzer` and compare its severity and zone output
-  against the geometry analyzer on the supplied illustrations.
+- Do not pay automatically when a photograph is the only evidence of severity: if the estimate lists
+  more parts than the photos show, or the amount is above a threshold, send the claim to a person.
+  This alone would have caught CLM-REAL-003.
+- Grow the real-photo set to 20–30 labelled images and score it as a dataset of its own.
+- Serve a VehiDE-trained detector, or a larger vision-language model on adequate hardware, behind
+  `AiDamageAnalyzer`, and compare it with the 2B model on that set.
 - Learn the fraud weights from labelled history, keeping the per-signal attribution; calibrate the
   score so it reads as a probability.
 - Add the audio modality, already accommodated by the schema.

@@ -46,7 +46,9 @@ The results also appear in the portal: open each claim, then the Evidence store 
 | 004 | Wheel and boot, minor (invented) | Fraud review | flagged for the wrong reason |
 
 Without the repeat penalty, the 2B model looped on photo 001 until its answer was truncated.
-`qwen2.5vl:7b` has not been measured yet.
+`qwen2.5vl:7b` has not been measured: the virtual machine we tested on went down while loading it.
+To try it on a machine with 16 GB of RAM or more, `ollama pull qwen2.5vl:7b` and set `LLM_MODEL` and
+`VISION_MODEL` to it in `ai-service/.env.local`.
 
 ## Photo credits (Wikimedia Commons)
 

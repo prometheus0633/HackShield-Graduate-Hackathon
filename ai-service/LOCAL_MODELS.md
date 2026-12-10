@@ -96,6 +96,7 @@ OLLAMA_NUM_CTX=4096
 OLLAMA_NUM_PREDICT=768
 OLLAMA_NUM_THREAD=4
 OLLAMA_TEMPERATURE=0
+OLLAMA_REPEAT_PENALTY=1.15
 OLLAMA_KEEP_ALIVE=5m
 REQUEST_TIMEOUT_SECONDS=300
 MAX_RETRIES=0
@@ -118,6 +119,10 @@ Java calls the same endpoints and consumes the same AgentResult/Evidence schema 
 Only Python configuration changes. Text/document fallback calls use `LLM_MODEL`; independent image
 observations use `VISION_MODEL`. Form extraction, OCR and the supplied contract predicates stay
 local and deterministic. Embeddings are optional; all clauses are still retrieved without them.
+
+`OLLAMA_REPEAT_PENALTY` keeps the 2B model from repeating one damaged part until `OLLAMA_NUM_PREDICT`
+truncates its answer, which happened at temperature 0 on a heavily damaged photo. On a slow CPU,
+raise `OLLAMA_NUM_THREAD` and lower `MAX_IMAGE_DIMENSION` (512 roughly halves the image tokens).
 
 The 4,096-token context is a memory budget, not capacity for arbitrary large documents. Small local
 models need short inputs; use bounded document excerpts for experiments and do not treat truncated or

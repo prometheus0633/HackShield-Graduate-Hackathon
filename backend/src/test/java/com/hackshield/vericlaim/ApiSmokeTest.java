@@ -143,6 +143,19 @@ class ApiSmokeTest {
     }
 
     @Test
+    @DisplayName("Client mistakes keep their status instead of becoming internal errors")
+    void reportsClientMistakesAsClientErrors() throws Exception {
+        mockMvc.perform(get("/no-such-page"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.error_state").value("not_found"));
+        mockMvc.perform(get("/api/claims/synthetic/run-all"))
+                .andExpect(status().isMethodNotAllowed())
+                .andExpect(jsonPath("$.error_state").value("invalid_input"));
+        mockMvc.perform(post("/api/claims").contentType(MediaType.TEXT_PLAIN).content("x"))
+                .andExpect(status().isUnsupportedMediaType());
+    }
+
+    @Test
     @DisplayName("The evaluation endpoint returns the full measured report")
     void runsTheEvaluation() throws Exception {
         mockMvc.perform(post("/api/evaluation/run").param("write_artefacts", "false"))
