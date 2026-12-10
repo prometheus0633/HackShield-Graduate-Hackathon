@@ -18,6 +18,7 @@ def latency(values):
 
 
 def binary_metrics(pairs):
+    decided = [(p, e) for p, e in pairs if isinstance(p, bool)]
     tp = sum(p is True and e is True for p, e in pairs)
     fp = sum(p is True and e is False for p, e in pairs)
     fn = sum(p is False and e is True for p, e in pairs)
@@ -27,5 +28,16 @@ def binary_metrics(pairs):
         "true_positives": tp,
         "false_positives": fp,
         "false_negatives": fn,
-        "evaluated_predictions": len(pairs),
+        "true_negatives": sum(p is False and e is False for p, e in pairs),
+        "evaluated_predictions": len(decided),
+        "labeled_attempts": len(pairs),
+        "abstentions": len(pairs) - len(decided),
+        "prediction_coverage": len(decided) / len(pairs) if pairs else None,
+        "accuracy_on_decided": accuracy(decided),
+        "recall_including_abstentions": (
+            tp / sum(e is True for _, e in pairs)
+            if decided and any(e is True for _, e in pairs)
+            else None
+        ),
+        "precision_recall_scope": "Boolean predictions only; inspect coverage and abstentions.",
     }

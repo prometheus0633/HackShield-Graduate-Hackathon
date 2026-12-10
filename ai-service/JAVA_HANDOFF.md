@@ -63,7 +63,7 @@ provider, extraction method, retries and provider latency.
 
 Error codes: organizer `invalid_input`, `low_quality`, `extraction_failed`, `citation_invalid`,
 `needs_human_review`; additional `provider_unavailable`, `provider_timeout`, `provider_error`,
-`ocr_unavailable`, `contract_not_found`. `retryable=true` means a transient provider/invalid-output
+`ocr_unavailable`, `contract_not_found`, `model_output_truncated`. `retryable=true` means a transient provider/invalid-output
 failure exhausted Python retries; credentials, unsupported content and missing data are not retried.
 
 Python attempts a configured model up to `1 + MAX_RETRIES` (default 3), with bounded exponential
@@ -73,6 +73,13 @@ still be billed twice. Suggested connect timeout: 5 seconds. Read timeout: 180 s
 model calls; for scanned PDFs budget `MAX_PDF_PAGES * REQUEST_TIMEOUT_SECONDS + 180` seconds or
 configure a much smaller page limit for an interactive workflow. Parsing is synchronous inside worker
 threads; cancelling an HTTP call does not reliably stop a running native OCR/library operation.
+For the local CPU profile (`REQUEST_TIMEOUT_SECONDS=300`, `MAX_RETRIES=0`), use at least a
+330-second read timeout for single model requests. Avoid concurrent model calls on memory-limited hosts.
+`model_output_truncated` means Ollama reached its output token limit; repeating the same request/configuration
+is not automatically retried. Inspect the prompt/output budget before retrying. Explicit contradictions
+between visual predictions and global limitations return `needs_human_review`: metadata is retained,
+but the contradictory damage observation is withheld. This check is deliberately narrow and does not
+prove the semantic correctness of all accepted model responses.
 
 ## Authoritative policy and consistency evidence
 

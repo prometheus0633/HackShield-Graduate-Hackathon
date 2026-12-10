@@ -6,7 +6,9 @@ The model remains a general vision-language model, not a vehicle-damage classifi
 
 Inspected environment: Ubuntu 24.04 x86_64, Intel Core 5 120U, 12 logical CPU threads, 7.6 GiB RAM,
 about 5 GiB initially available. No NVIDIA runtime was detected. CPU inference speed and actual visual
-accuracy must be measured; a small parameter count does not guarantee reliable damage observations.
+accuracy are recorded in [LOCAL_MODEL_TEST_REPORT.md](LOCAL_MODEL_TEST_REPORT.md); a small parameter
+count does not guarantee reliable damage observations. During live testing, available memory fell below
+1 GiB and swap was used. Run model requests sequentially and close unnecessary applications yourself.
 
 ## Installation performed
 
@@ -47,9 +49,11 @@ Sources checked for this setup:
 
 Ollama's model page specifies version 0.12.7 or newer. Use a current official runtime supporting this
 model. Installation and model downloads are separate from running the service; no endpoint auto-pulls
-weights. The model/runtime download requires the user's pending approval before this agent performs it.
+weights. The user has installed Ollama and this model; no additional download is needed on this machine.
 
-After Ollama is installed, start a local-only server in terminal 1:
+If Ollama is already working, keep that server running and skip the server and download steps below.
+Do not start a second server or switch model directories. Verify with `ollama list`.
+On a fresh setup without a running server, start a local-only server in terminal 1:
 
 ```bash
 cd ai-service
@@ -131,6 +135,9 @@ A successful actual model call adds `vehicle_damage` beside `image_metadata`. Ch
 `damage_detected`, normalized parts and uncertainties. `damage_detected=null` means indeterminate,
 not no damage. This is structured visual observation; no trained detector or bounding boxes are implied.
 `/health` reports configuration, not a live model probe; it can say configured even if weights are absent.
+Explicit contradictory model statements and truncated responses produce partial results with metadata.
+The contradiction guard catches a narrow set of global English/French statements, not every possible
+semantic inconsistency. Human review remains necessary; do not treat model confidence as calibrated.
 
 ## Answering questions locally
 
@@ -151,17 +158,19 @@ but those answers must never automatically become authoritative EvidenceStore fa
 
 ```bash
 python -m scripts.verify
-# In a shell configured to use the local profile:
-set -a
-source .env.local
-set +a
-python -m scripts.evaluate_agents --real-model --output evaluation/results-local
+python -m scripts.test_local_provider
+python -m scripts.evaluate_agents --real-model --env-file .env.local --output evaluation/results-local
 ```
 
 `verify` deliberately disables providers for reproducible automated tests; native OCR tests run if the
 virtualenv is activated. Real-model evaluation is explicit, slower, and separate. It uses only the
 organizer's synthetic data and records failures, token usage, time, costs and observed mistakes. A
 successful JSON response does not establish visual accuracy, especially for synthetic illustrations.
+`test_local_provider` performs three citation-checked contract QA checks (English, French, and an
+unanswerable numeric question) plus two bilingual document model-fallback checks. It saves outputs
+even when a check fails and exits nonzero on a failed check. Run live commands sequentially.
+The image evaluator reports all six labeled attempts, abstentions, coverage and the three unique image
+sources. Precision/recall on answered predictions alone must always be read alongside coverage.
 
 No API keys or paid provider calls are needed for Ollama. The reported API cost is zero; CPU time,
 electricity and memory use are not zero. Keep models/cache directories out of Git. Do not enable

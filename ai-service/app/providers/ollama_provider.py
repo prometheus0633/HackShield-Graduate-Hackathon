@@ -32,4 +32,5 @@ class OllamaProvider(Provider):
             data.get("model", model),
             data.get("prompt_eval_count"),
             data.get("eval_count"),
+            truncated=data.get("done_reason") == "length",
         )

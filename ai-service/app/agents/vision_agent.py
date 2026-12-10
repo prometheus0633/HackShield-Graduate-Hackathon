@@ -6,6 +6,7 @@ from app.schemas.attributes import DamageObservation, VehicleDamage
 from app.schemas.errors import ServiceError
 from app.services.evidence_builder import build
 from app.services.image_processor import process
+from app.services.vision_validator import validate_observation
 
 
 class DamageDetector(Protocol):
@@ -37,6 +38,7 @@ def extract(claim_id, attachment_id, data, settings, provider):
             DamageObservation,
             result.metrics,
             image=image.png,
+            guard=validate_observation,
         )
         result.metrics.extraction_method = "vision_model"
         attrs = VehicleDamage(**observation.model_dump())

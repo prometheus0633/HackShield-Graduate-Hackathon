@@ -11,8 +11,9 @@ from app.config import REPO_ROOT
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--base-url", default="http://127.0.0.1:8000")
+    parser.add_argument("--timeout", type=float, default=330, help="HTTP timeout in seconds")
     args = parser.parse_args()
-    with httpx.Client(base_url=args.base_url, timeout=180) as client:
+    with httpx.Client(base_url=args.base_url, timeout=args.timeout) as client:
         health = client.get("/health")
         health.raise_for_status()
         claim = json.loads((REPO_ROOT / "data/synthetic-dataset/claims.json").read_text())[0]

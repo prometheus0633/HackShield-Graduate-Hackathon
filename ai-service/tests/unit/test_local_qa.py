@@ -34,12 +34,11 @@ def test_local_qa_grounds_citations(settings, monkeypatch):
 
     service.client = httpx.Client(transport=httpx.MockTransport(handler))
     monkeypatch.setattr(ask_local, "OllamaProvider", lambda config: service)
-    assert (
-        ask_local.ask("How is the deductible applied?", settings)["answer"]["citations"][0][
-            "clause_id"
-        ]
-        == "C-05"
-    )
+    response = ask_local.ask("How is the deductible applied?", settings)
+    assert response["answer"]["citations"][0]["clause_id"] == "C-05"
+    assert response["metrics"]["processing_time_ms"] > 0
+    assert response["metrics"]["processing_time_ms"] >= response["metrics"]["provider_latency_ms"]
+    assert response["metrics"]["extraction_method"] == "contract_qa"
 
 
 def test_qa_rejects_cloud_configuration(settings):

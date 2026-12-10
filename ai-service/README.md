@@ -93,8 +93,9 @@ bundled or trained, and no bounding boxes are invented.
 ## Configuration and providers
 
 For the prepared small-model CPU profile, workspace-local OCR, launchers and contract QA CLI,
-see [LOCAL_MODELS.md](LOCAL_MODELS.md). Model/runtime download approval is still pending;
-actual local-model inference has not been tested. Native OCR is now installed and verified.
+see [LOCAL_MODELS.md](LOCAL_MODELS.md). Ollama and the quantized Qwen3-VL model are installed;
+real local inference and native OCR have been exercised. See [LOCAL_MODEL_TEST_REPORT.md](LOCAL_MODEL_TEST_REPORT.md)
+for measured results and remaining model limitations.
 
 Settings are loaded from environment variables and `ai-service/.env`. See [.env.example](.env.example).
 Paths default relative to the checkout, not the current directory. Important settings:

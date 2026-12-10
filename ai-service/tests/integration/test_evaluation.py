@@ -10,6 +10,9 @@ def test_evaluation_outputs(client, tmp_path):
     assert metrics["citation_validity"] == 1
     assert metrics["real_photograph_damage_detection"] is None
     assert metrics["synthetic_damage_detection"]["precision"] is None
+    assert metrics["synthetic_damage_detection"]["abstentions"] == 6
+    assert metrics["synthetic_damage_detection"]["prediction_coverage"] == 0
+    assert metrics["unique_labeled_image_sources"] == 3
     for name in (
         "agent-predictions.json",
         "metrics.json",

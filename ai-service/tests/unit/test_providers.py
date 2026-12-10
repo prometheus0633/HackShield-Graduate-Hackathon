@@ -4,11 +4,11 @@ import httpx
 import pytest
 from pydantic import SecretStr
 
-from app.agents.document_agent import extract
+from app.agents.document_agent import extract, suggestion_number
 from app.providers.ollama_provider import OllamaProvider
 from app.providers.openai_compatible import OpenAICompatible
 from app.schemas.agent_result import Metrics
-from app.schemas.attributes import DamageObservation, DocumentSuggestions
+from app.schemas.attributes import DamageObservation, DocumentSuggestion, DocumentSuggestions
 from app.schemas.errors import ServiceError
 
 DAMAGE = {
@@ -108,16 +108,24 @@ def test_timeout_exhausted(settings):
     service.close()
 
 
-def test_document_grounding(settings):
-    source = "The repair cost is 1850 EUR"
+@pytest.mark.parametrize(
+    "source,amount_text",
+    [
+        ("The repair cost is 1850 EUR", "1850"),
+        ("The repair cost is 1850 EUR", "1850 EUR"),
+        ("Le coût des réparations est de 1 850,00 EUR", "1 850,00 EUR"),
+    ],
+)
+def test_document_grounding(settings, source, amount_text):
     suggestion = {
         "amounts": [
-            {"page": 1, "line": 1, "quote": source, "amount_text": "1850", "currency": "EUR"}
+            {"page": 1, "line": 1, "quote": source, "amount_text": amount_text, "currency": "EUR"}
         ]
     }
     service = provider(settings, lambda request: response(suggestion))
     result = extract("c", "att", "estimate", source.encode(), settings, service)
     assert result.status == "success"
+    assert result.metrics.extraction_method == "text+llm"
     assert result.evidences[0].attributes["repair_amount_eur"] == 1850
     suggestion["amounts"][0]["quote"] = "Invented Total: 999 EUR"
     result = extract("c", "att", "estimate", source.encode(), settings, service)
@@ -142,6 +150,14 @@ def test_missing_credentials_and_auth_rejection(settings):
         service.generate("a", "b", DamageObservation, Metrics())
     assert not error.value.retryable and len(calls) == 1
     service.close()
+
+
+@pytest.mark.parametrize("text", ["1850 USD", "not available", "12.1234 EUR"])
+def test_suggestion_normalization_rejects_invalid_values(text):
+    item = DocumentSuggestion(page=1, line=1, quote=text, amount_text=text, currency="EUR")
+    with pytest.raises(ServiceError) as exc:
+        suggestion_number(item)
+    assert exc.value.code == "citation_invalid"
 
 
 def test_ollama_transport(settings):
@@ -173,6 +189,38 @@ def test_ollama_transport(settings):
     metrics = Metrics()
     assert service.generate("trusted", "untrusted", DocumentSuggestions, metrics).amounts == []
     assert metrics.estimated_cost_usd == 0
+    service.close()
+
+
+def test_ollama_truncated_output_keeps_usage(settings):
+    settings.ai_provider = "ollama"
+    settings.llm_model = "test-only"
+    settings.max_retries = 2
+    service = OllamaProvider(settings)
+    service.client.close()
+    calls = []
+
+    def handler(request):
+        calls.append(request)
+        return httpx.Response(
+            200,
+            json={
+                "message": {"content": '{"amounts": []}'},
+                "done_reason": "length",
+                "prompt_eval_count": 20,
+                "eval_count": 768,
+            },
+        )
+
+    service.client = httpx.Client(transport=httpx.MockTransport(handler))
+    metrics = Metrics()
+    with pytest.raises(ServiceError) as exc:
+        service.generate("trusted", "untrusted", DocumentSuggestions, metrics)
+    assert exc.value.code == "model_output_truncated"
+    assert not exc.value.retryable
+    assert metrics.input_tokens == 20 and metrics.output_tokens == 768
+    assert metrics.estimated_cost_usd == 0
+    assert len(calls) == 1
     service.close()
 
 
