@@ -1,6 +1,8 @@
-import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useEffect, useMemo, useState } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { api } from '../api/client';
+import type { ClaimSummary } from '../api/types';
+import { Icon } from '../components/Icon';
 import { Card, DecisionBadge, Empty, ErrorNotice, Loading, RiskBadge, RouteBadge, Spinner } from '../components/ui';
 import { usePortal } from '../components/Layout';
 import { errorMessage, eur, ms, pct } from '../lib/format';
@@ -12,6 +14,10 @@ export function ClaimsPage() {
   const [error, setError] = useState<string>();
   const navigate = useNavigate();
   const { refreshQueue } = usePortal();
+  const [params, setParams] = useSearchParams();
+  const query = params.get('q') ?? '';
+  const [sort, setSort] = useState<SortKey>('id');
+  const [page, setPage] = useState(1);
 
   const run = async (what: 'synthetic' | 'sample') => {
     setBusy(what);
@@ -28,7 +34,17 @@ export function ClaimsPage() {
     }
   };
 
-  const rows = claims.data ?? [];
+  const all = claims.data ?? [];
+  const rows = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    const filtered = q ? all.filter((c) => c.claim_id.toLowerCase().includes(q)) : all;
+    return [...filtered].sort(sorters[sort]);
+  }, [all, query, sort]);
+  const pages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
+  useEffect(() => setPage(1), [query, sort]);
+  const current = Math.min(page, pages);
+  const shown = rows.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
+  const setQuery = (value: string) => setParams(value ? { q: value } : {}, { replace: true });
 
   return (
     <div className="page">
@@ -53,9 +69,35 @@ export function ClaimsPage() {
       {error && <ErrorNotice message={error} />}
       {claims.error && <ErrorNotice message={claims.error} onRetry={claims.reload} />}
 
-      <Card>
+      <Card
+        title="All claims"
+        hint={<span className="hint-green">{all.length} processed since the backend started</span>}
+        actions={
+          <div className="toolbar">
+            <label className="search">
+              <Icon name="search" size={18} />
+              <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search" aria-label="Filter claims by id" />
+            </label>
+            <label className="sort">
+              Sort by :
+              <select value={sort} onChange={(e) => setSort(e.target.value as SortKey)} aria-label="Sort claims">
+                <option value="id">Claim id</option>
+                <option value="fraud">Fraud score</option>
+                <option value="confidence">Confidence</option>
+                <option value="payout">Payout</option>
+              </select>
+            </label>
+          </div>
+        }
+      >
         {claims.loading && !claims.data ? (
           <Loading />
+        ) : all.length > 0 && rows.length === 0 ? (
+          <Empty title={`No claim matches “${query}”`}>
+            <button className="btn small" onClick={() => setQuery('')}>
+              Clear search
+            </button>
+          </Empty>
         ) : rows.length === 0 ? (
           <Empty title="No claims processed yet">
             <p className="muted">Run the organisers' test cases or the demo claim to get started.</p>
@@ -77,9 +119,7 @@ export function ClaimsPage() {
                 </tr>
               </thead>
               <tbody>
-                {[...rows]
-                  .sort((a, b) => a.claim_id.localeCompare(b.claim_id))
-                  .map((c) => (
+                {shown.map((c) => (
                     <tr key={c.claim_id} className="clickable" onClick={() => navigate(`/claims/${c.claim_id}`)}>
                       <td>
                         <Link to={`/claims/${c.claim_id}`} onClick={(e) => e.stopPropagation()}>
@@ -95,12 +135,41 @@ export function ClaimsPage() {
                       <td className="num">{c.citation_count}</td>
                       <td className="num">{ms(c.latency_ms)}</td>
                     </tr>
-                  ))}
+                ))}
               </tbody>
             </table>
+            <div className="list-foot">
+              <span>
+                Showing data {(current - 1) * PAGE_SIZE + 1} to {Math.min(current * PAGE_SIZE, rows.length)} of {rows.length} entries
+              </span>
+              <div className="pager" aria-label="Pages">
+                <button onClick={() => setPage(current - 1)} disabled={current === 1} aria-label="Previous page">
+                  &lt;
+                </button>
+                {Array.from({ length: pages }, (_, i) => i + 1).map((n) => (
+                  <button key={n} className={n === current ? 'active' : undefined} onClick={() => setPage(n)} aria-current={n === current ? 'page' : undefined}>
+                    {n}
+                  </button>
+                ))}
+                <button onClick={() => setPage(current + 1)} disabled={current === pages} aria-label="Next page">
+                  &gt;
+                </button>
+              </div>
+            </div>
           </div>
         )}
       </Card>
     </div>
   );
 }
+
+const PAGE_SIZE = 8;
+
+type SortKey = 'id' | 'fraud' | 'confidence' | 'payout';
+
+const sorters: Record<SortKey, (a: ClaimSummary, b: ClaimSummary) => number> = {
+  id: (a, b) => a.claim_id.localeCompare(b.claim_id),
+  fraud: (a, b) => b.fraud_score - a.fraud_score,
+  confidence: (a, b) => b.confidence - a.confidence,
+  payout: (a, b) => (b.eligible_amount_eur ?? -1) - (a.eligible_amount_eur ?? -1),
+};

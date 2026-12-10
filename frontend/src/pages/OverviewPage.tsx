@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api } from '../api/client';
 import type { EvaluationReport } from '../api/types';
-import { Card, ErrorNotice, Loading, Spinner, Stat } from '../components/ui';
+import { Card, ErrorNotice, Loading, Spinner, Stat, StatStrip } from '../components/ui';
 import { usePortal } from '../components/Layout';
 import { errorMessage, ms, num, pct } from '../lib/format';
 
@@ -84,14 +84,14 @@ export function OverviewPage() {
 
       {report && (
         <div className="stack">
-          <div className="grid-3" style={{ gridTemplateColumns: 'repeat(6, 1fr)' }}>
-            <Stat label="Decision accuracy" value={pct(report.decision_accuracy)} good={report.decision_accuracy === 1} note={`${report.case_count} cases`} />
-            <Stat label="Route accuracy" value={pct(report.route_accuracy)} good={report.route_accuracy === 1} note="automatic / human / fraud" />
-            <Stat label="Fraud-risk accuracy" value={pct(report.fraud_risk_accuracy)} good={report.fraud_risk_accuracy === 1} note="low / medium / high / unknown" />
-            <Stat label="Citations resolved" value={pct(report.citation_resolution_rate)} good={report.citation_resolution_rate === 1} note={`${report.decisions_without_valid_citation} decision(s) without one`} />
-            <Stat label="Human review rate" value={pct(report.human_review_rate)} note="2 of 4 are designed to need a person" />
-            <Stat label="Avg latency" value={ms(report.avg_latency_ms)} note={`p95 ${ms(report.p95_latency_ms)} · €${report.estimated_cost_per_claim_eur}/claim`} />
-          </div>
+          <StatStrip>
+            <Stat icon="target" label="Decision accuracy" value={pct(report.decision_accuracy)} good={report.decision_accuracy === 1} note={`${report.case_count} cases`} />
+            <Stat icon="route" tone="purple" label="Route accuracy" value={pct(report.route_accuracy)} good={report.route_accuracy === 1} note="automatic / human / fraud" />
+            <Stat icon="shield" tone="amber" label="Fraud-risk accuracy" value={pct(report.fraud_risk_accuracy)} good={report.fraud_risk_accuracy === 1} note="low / medium / high / unknown" />
+            <Stat icon="link" label="Citations resolved" value={pct(report.citation_resolution_rate)} good={report.citation_resolution_rate === 1} note={`${report.decisions_without_valid_citation} decision(s) without one`} />
+            <Stat icon="users" tone="purple" label="Human review rate" value={pct(report.human_review_rate)} note="2 of 4 are designed to need a person" />
+            <Stat icon="clock" tone="amber" label="Avg latency" value={ms(report.avg_latency_ms)} note={`p95 ${ms(report.p95_latency_ms)} · €${report.estimated_cost_per_claim_eur}/claim`} />
+          </StatStrip>
 
           <Card
             title="Test cases against the organisers' expected answers"

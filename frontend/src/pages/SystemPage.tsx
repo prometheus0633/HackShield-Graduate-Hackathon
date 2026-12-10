@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { api } from '../api/client';
-import { Card, ErrorNotice, Loading, Meter, Spinner, Stat } from '../components/ui';
+import { Card, ErrorNotice, Loading, Meter, Spinner, Stat, StatStrip } from '../components/ui';
 import { errorMessage, ms, num, pct } from '../lib/format';
 import { useAsync } from '../lib/useAsync';
 
@@ -48,14 +48,14 @@ export function SystemPage() {
         <Loading />
       ) : (
         <div className="stack">
-          <div className="grid-3" style={{ gridTemplateColumns: 'repeat(6, 1fr)' }}>
-            <Stat label="Claims processed" value={m.claims_processed} />
-            <Stat label="Latency p50" value={ms(m.p50_latency_ms)} note={`avg ${ms(m.avg_latency_ms)}`} />
-            <Stat label="Latency p95" value={ms(m.p95_latency_ms)} note={`max ${ms(m.max_latency_ms)}`} />
-            <Stat label="Human review rate" value={pct(m.human_review_rate)} note={`${pct(m.automatic_rate)} automatic`} />
-            <Stat label="Citations valid" value={pct(m.citation_validity_rate)} good={m.citation_validity_rate === 1} note={`${m.citations_checked} checked`} />
-            <Stat label="Cost per claim" value={`€${m.estimated_cost_per_claim_eur}`} note={m.llm_enabled ? 'LLM enabled' : 'no paid model calls'} />
-          </div>
+          <StatStrip>
+            <Stat icon="file" label="Claims processed" value={m.claims_processed} />
+            <Stat icon="clock" tone="purple" label="Latency p50" value={ms(m.p50_latency_ms)} note={`avg ${ms(m.avg_latency_ms)}`} />
+            <Stat icon="activity" tone="amber" label="Latency p95" value={ms(m.p95_latency_ms)} note={`max ${ms(m.max_latency_ms)}`} />
+            <Stat icon="users" tone="purple" label="Human review rate" value={pct(m.human_review_rate)} note={`${pct(m.automatic_rate)} automatic`} />
+            <Stat icon="link" label="Citations valid" value={pct(m.citation_validity_rate)} good={m.citation_validity_rate === 1} note={`${m.citations_checked} checked`} />
+            <Stat icon="euro" tone="amber" label="Cost per claim" value={`€${m.estimated_cost_per_claim_eur}`} note={m.llm_enabled ? 'LLM enabled' : 'no paid model calls'} />
+          </StatStrip>
 
           <div className="grid-2">
             <Card title="Agents" hint="Each runs in parallel; a failure is isolated and retried once">
@@ -108,7 +108,7 @@ export function SystemPage() {
                             <div className="mono small" style={{ color: 'var(--navy)' }}>{r.id}</div>
                             <div className="small muted">{r.description}</div>
                           </td>
-                          <td style={{ verticalAlign: 'middle' }}>
+                          <td style={{ verticalAlign: 'middle', width: '28%', minWidth: 110 }}>
                             <Meter value={r.weight / maxWeight} />
                           </td>
                           <td className="num" style={{ verticalAlign: 'middle' }}>{num(r.weight, 2)}</td>
