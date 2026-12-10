@@ -1,0 +1,138 @@
+{
+  "dataset": "holdout",
+  "description": "Eight cases written from the contract after the rules, expected results committed before the first run. This is the generalisation measure.",
+  "case_count": 8,
+  "decision_accuracy": 0.875,
+  "route_accuracy": 1.0,
+  "fraud_risk_accuracy": 0.714,
+  "eligible_amount_accuracy": 1.0,
+  "fully_correct_rate": 0.75,
+  "required_citation_coverage": 1.0,
+  "citation_resolution_rate": 1.0,
+  "fraud_confusion_matrix": {
+    "true_positives": 2,
+    "false_positives": 0,
+    "true_negatives": 6,
+    "false_negatives": 0
+  },
+  "fraud_precision": 1.0,
+  "fraud_recall": 1.0,
+  "fraud_f1": 1.0,
+  "fraud_score_by_case": {
+    "CLM-HOLD-001": 0.12,
+    "CLM-HOLD-002": 0.384,
+    "CLM-HOLD-003": 0.208,
+    "CLM-HOLD-004": 0.12,
+    "CLM-HOLD-005": 0.12,
+    "CLM-HOLD-006": 0.7,
+    "CLM-HOLD-007": 0.12,
+    "CLM-HOLD-008": 0.538
+  },
+  "false_positives": [],
+  "false_negatives": [],
+  "misses": [
+    "CLM-HOLD-002: fraud risk medium, expected low",
+    "CLM-HOLD-005: decision covered, expected undetermined; fraud risk low, expected unknown"
+  ],
+  "note": "First run of the pipeline on the held-out set, before any change prompted by it. This is the generalisation figure; later runs on this set are no longer blind.",
+  "run_at": "2026-12-10T12:52:43.019896116Z",
+  "configuration": "fraud.base-rate=0.12, fraud.medium=0.35, fraud.high=0.65, amount-tolerance=0.2, min-automatic-confidence=0.7, damage-analyzer=svg-geometry (local), llm=disabled",
+  "cases": [
+    {
+      "claim_id": "CLM-HOLD-001",
+      "expected_decision": "covered",
+      "actual_decision": "covered",
+      "expected_route": "automatic",
+      "actual_route": "automatic",
+      "expected_fraud_risk": "low",
+      "actual_fraud_risk": "low",
+      "fraud_score": 0.12,
+      "eligible_amount_eur": 2000,
+      "expected_eligible_amount_eur": 2000
+    },
+    {
+      "claim_id": "CLM-HOLD-002",
+      "expected_decision": "not_covered",
+      "actual_decision": "not_covered",
+      "expected_route": "automatic",
+      "actual_route": "automatic",
+      "expected_fraud_risk": "low",
+      "actual_fraud_risk": "medium",
+      "fraud_score": 0.384,
+      "eligible_amount_eur": 0,
+      "expected_eligible_amount_eur": null
+    },
+    {
+      "claim_id": "CLM-HOLD-003",
+      "expected_decision": "undetermined",
+      "actual_decision": "undetermined",
+      "expected_route": "human_review",
+      "actual_route": "human_review",
+      "expected_fraud_risk": "unknown",
+      "actual_fraud_risk": "unknown",
+      "fraud_score": 0.208,
+      "eligible_amount_eur": null,
+      "expected_eligible_amount_eur": null
+    },
+    {
+      "claim_id": "CLM-HOLD-004",
+      "expected_decision": "not_covered",
+      "actual_decision": "not_covered",
+      "expected_route": "automatic",
+      "actual_route": "automatic",
+      "expected_fraud_risk": "low",
+      "actual_fraud_risk": "low",
+      "fraud_score": 0.12,
+      "eligible_amount_eur": 0,
+      "expected_eligible_amount_eur": null
+    },
+    {
+      "claim_id": "CLM-HOLD-005",
+      "expected_decision": "undetermined",
+      "actual_decision": "covered",
+      "expected_route": "human_review",
+      "actual_route": "human_review",
+      "expected_fraud_risk": "unknown",
+      "actual_fraud_risk": "low",
+      "fraud_score": 0.12,
+      "eligible_amount_eur": null,
+      "expected_eligible_amount_eur": null
+    },
+    {
+      "claim_id": "CLM-HOLD-006",
+      "expected_decision": "undetermined",
+      "actual_decision": "undetermined",
+      "expected_route": "fraud_review",
+      "actual_route": "fraud_review",
+      "expected_fraud_risk": "high",
+      "actual_fraud_risk": "high",
+      "fraud_score": 0.7,
+      "eligible_amount_eur": null,
+      "expected_eligible_amount_eur": null
+    },
+    {
+      "claim_id": "CLM-HOLD-007",
+      "expected_decision": "covered",
+      "actual_decision": "covered",
+      "expected_route": "automatic",
+      "actual_route": "automatic",
+      "expected_fraud_risk": "low",
+      "actual_fraud_risk": "low",
+      "fraud_score": 0.12,
+      "eligible_amount_eur": 2150,
+      "expected_eligible_amount_eur": 2150
+    },
+    {
+      "claim_id": "CLM-HOLD-008",
+      "expected_decision": "undetermined",
+      "actual_decision": "undetermined",
+      "expected_route": "fraud_review",
+      "actual_route": "fraud_review",
+      "expected_fraud_risk": null,
+      "actual_fraud_risk": "medium",
+      "fraud_score": 0.538,
+      "eligible_amount_eur": null,
+      "expected_eligible_amount_eur": null
+    }
+  ]
+}

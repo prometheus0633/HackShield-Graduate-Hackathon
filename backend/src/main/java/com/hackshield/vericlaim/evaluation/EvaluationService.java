@@ -17,12 +17,16 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.function.Function;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 /**
- * Runs the four supplied cases and measures the result against the organisers' expected outcomes.
+ * Runs the four supplied cases and the eight held-out cases, and measures each set against its
+ * expected outcomes. The two sets are scored apart: only the held-out score says anything about
+ * claims the rules were not developed on.
  *
  * <p>This is the experimental protocol in executable form: one run, every metric
  * RESULTS_EXPECTATIONS.md asks for, and the artefacts written to {@code results/} so the figures in
@@ -56,39 +60,126 @@ public class EvaluationService {
     public EvaluationReport run(boolean writeArtefacts) {
         metrics.reset();
         List<ProcessedClaim> processed = claimService.runAllSyntheticCases();
+        // The operational figures describe the development run, taken before the held-out run.
+        MetricsSnapshot snapshot = metrics.snapshot();
+        DatasetScore development = score("development",
+                "The four supplied cases. The rules were developed on them, so this is not a "
+                        + "generalisation measure.",
+                processed, syntheticCases::findExpected);
 
+        List<ProcessedClaim> holdoutProcessed = claimService.runHoldoutCases();
+        DatasetScore holdout = score("holdout",
+                "Eight cases written from the contract after the rules, expected results committed "
+                        + "before the first run. This is the generalisation measure.",
+                holdoutProcessed, syntheticCases::findHoldoutExpected);
+
+        Map<String, Long> routeDistribution = new LinkedHashMap<>();
+        Map<String, Long> decisionDistribution = new LinkedHashMap<>();
+        for (ProcessedClaim claim : processed) {
+            routeDistribution.merge(claim.decision().route().value(), 1L, Long::sum);
+            decisionDistribution.merge(claim.decision().decision().value(), 1L, Long::sum);
+        }
+
+        EvaluationReport report = new EvaluationReport(
+                OffsetDateTime.now(),
+                describeConfiguration(),
+                development.caseCount(),
+                development.decisionAccuracy(),
+                development.routeAccuracy(),
+                development.fraudRiskAccuracy(),
+                development.fullyCorrectRate(),
+                development.requiredCitationCoverage(),
+                snapshot.citationValidityRate(),
+                snapshot.decisionsWithoutValidCitation(),
+                snapshot.humanReviewRate(),
+                snapshot.automaticRate(),
+                routeDistribution,
+                decisionDistribution,
+                development.fraudConfusionMatrix(),
+                development.fraudPrecision(),
+                development.fraudRecall(),
+                development.fraudF1(),
+                development.fraudScoreByCase(),
+                snapshot.avgLatencyMs(),
+                snapshot.p95LatencyMs(),
+                snapshot.estimatedCostPerClaimEur(),
+                development.cases(),
+                development.falsePositives(),
+                development.falseNegatives(),
+                snapshot,
+                holdout);
+
+        if (writeArtefacts) {
+            List<ProcessedClaim> all = new ArrayList<>(processed);
+            all.addAll(holdoutProcessed);
+            writeArtefacts(report, all);
+        }
+        log.info("Evaluation complete: development fully correct {}, held-out fully correct {}",
+                development.fullyCorrectRate(), holdout.fullyCorrectRate());
+        return report;
+    }
+
+    /** Scores one dataset against its expected results. */
+    DatasetScore score(String dataset, String description, List<ProcessedClaim> processed,
+                       Function<String, Optional<SyntheticCaseRepository.ExpectedResult>> expectedFor) {
         List<CaseOutcome> outcomes = new ArrayList<>();
+        int decisionScored = 0;
         int decisionMatches = 0;
+        int routeScored = 0;
         int routeMatches = 0;
-        int fraudMatches = 0;
+        int riskScored = 0;
+        int riskMatches = 0;
+        int amountScored = 0;
+        int amountMatches = 0;
         int fullyCorrect = 0;
         int requiredCitationsTotal = 0;
         int requiredCitationsFound = 0;
+        int citationsChecked = 0;
+        int citationsResolved = 0;
         int truePositives = 0;
         int falsePositives = 0;
         int trueNegatives = 0;
         int falseNegatives = 0;
         List<String> falsePositiveCases = new ArrayList<>();
         List<String> falseNegativeCases = new ArrayList<>();
+        List<String> misses = new ArrayList<>();
         Map<String, Double> fraudScores = new LinkedHashMap<>();
-        Map<String, Long> routeDistribution = new LinkedHashMap<>();
-        Map<String, Long> decisionDistribution = new LinkedHashMap<>();
 
         for (ProcessedClaim claim : processed) {
             ClaimDecision decision = claim.decision();
             SyntheticCaseRepository.ExpectedResult expected =
-                    syntheticCases.findExpected(claim.claimId()).orElse(null);
+                    expectedFor.apply(claim.claimId()).orElse(null);
 
             String expectedDecision = expected == null ? null : expected.coverageDecision();
             String expectedRoute = expected == null ? null : expected.route();
             String expectedRisk = expected == null ? null : expected.fraudRisk();
+            Integer expectedAmount = expected == null ? null : expected.eligibleAmountEur();
 
-            boolean decisionOk = expectedDecision != null
-                    && expectedDecision.equalsIgnoreCase(decision.decision().value());
-            boolean routeOk = expectedRoute != null
-                    && expectedRoute.equalsIgnoreCase(decision.route().value());
-            boolean riskOk = expectedRisk != null
-                    && expectedRisk.equalsIgnoreCase(decision.fraudRisk().value());
+            // A null expectation is not scored and counts as a match.
+            boolean decisionOk = expectedDecision == null
+                    || expectedDecision.equalsIgnoreCase(decision.decision().value());
+            boolean routeOk = expectedRoute == null
+                    || expectedRoute.equalsIgnoreCase(decision.route().value());
+            boolean riskOk = expectedRisk == null
+                    || expectedRisk.equalsIgnoreCase(decision.fraudRisk().value());
+            boolean amountOk = expectedAmount == null
+                    || expectedAmount.equals(decision.eligibleAmountEur());
+            if (expectedDecision != null) {
+                decisionScored++;
+                decisionMatches += decisionOk ? 1 : 0;
+            }
+            if (expectedRoute != null) {
+                routeScored++;
+                routeMatches += routeOk ? 1 : 0;
+            }
+            if (expectedRisk != null) {
+                riskScored++;
+                riskMatches += riskOk ? 1 : 0;
+            }
+            if (expectedAmount != null) {
+                amountScored++;
+                amountMatches += amountOk ? 1 : 0;
+            }
 
             List<String> required = expected == null ? List.of() : expected.requiredCitations();
             List<String> missing = required.stream()
@@ -96,19 +187,12 @@ public class EvaluationService {
                     .toList();
             requiredCitationsTotal += required.size();
             requiredCitationsFound += required.size() - missing.size();
-
-            if (decisionOk) {
-                decisionMatches++;
-            }
-            if (routeOk) {
-                routeMatches++;
-            }
-            if (riskOk) {
-                fraudMatches++;
-            }
+            citationsChecked += decision.citations().size();
+            citationsResolved += decision.citations().size() - claim.citationCheck().unknown().size();
 
             // Fraud confusion: positive means "should be escalated as a fraud risk".
-            boolean expectedPositive = "high".equalsIgnoreCase(String.valueOf(expectedRisk));
+            boolean expectedPositive = "high".equalsIgnoreCase(String.valueOf(expectedRisk))
+                    || "fraud_review".equalsIgnoreCase(String.valueOf(expectedRoute));
             boolean predictedPositive = decision.route() == Route.FRAUD_REVIEW
                     || decision.fraudRisk() == FraudRisk.HIGH;
             if (expectedPositive && predictedPositive) {
@@ -122,10 +206,7 @@ public class EvaluationService {
             } else {
                 trueNegatives++;
             }
-
             fraudScores.put(claim.claimId(), decision.fraudScore());
-            routeDistribution.merge(decision.route().value(), 1L, Long::sum);
-            decisionDistribution.merge(decision.decision().value(), 1L, Long::sum);
 
             CaseOutcome outcome = new CaseOutcome(
                     claim.claimId(),
@@ -146,6 +227,8 @@ public class EvaluationService {
                     decision.fraudScore(),
                     decision.fraudSignals(),
                     decision.eligibleAmountEur(),
+                    expectedAmount,
+                    amountOk,
                     decision.confidence(),
                     decision.errorStates(),
                     decision.trace() == null ? 0L : decision.trace().totalDurationMs(),
@@ -154,49 +237,58 @@ public class EvaluationService {
                     claim.evidenceStore().consistency().status().value());
             if (outcome.fullyCorrect()) {
                 fullyCorrect++;
+            } else {
+                misses.add(describeMiss(outcome));
             }
             outcomes.add(outcome);
         }
 
-        int count = Math.max(1, processed.size());
-        MetricsSnapshot snapshot = metrics.snapshot();
         ConfusionMatrix matrix = new ConfusionMatrix(truePositives, falsePositives,
                 trueNegatives, falseNegatives);
-
-        EvaluationReport report = new EvaluationReport(
-                OffsetDateTime.now(),
-                describeConfiguration(),
+        return new DatasetScore(
+                dataset,
+                description,
                 processed.size(),
-                rate(decisionMatches, count),
-                rate(routeMatches, count),
-                rate(fraudMatches, count),
-                rate(fullyCorrect, count),
+                rate(decisionMatches, decisionScored),
+                rate(routeMatches, routeScored),
+                rate(riskMatches, riskScored),
+                amountScored == 0 ? 1.0 : rate(amountMatches, amountScored),
+                rate(fullyCorrect, processed.size()),
                 requiredCitationsTotal == 0 ? 1.0 : rate(requiredCitationsFound, requiredCitationsTotal),
-                snapshot.citationValidityRate(),
-                snapshot.decisionsWithoutValidCitation(),
-                snapshot.humanReviewRate(),
-                snapshot.automaticRate(),
-                routeDistribution,
-                decisionDistribution,
+                citationsChecked == 0 ? 1.0 : rate(citationsResolved, citationsChecked),
                 matrix,
                 matrix.precision(),
                 matrix.recall(),
                 matrix.f1(),
                 fraudScores,
-                snapshot.avgLatencyMs(),
-                snapshot.p95LatencyMs(),
-                snapshot.estimatedCostPerClaimEur(),
-                outcomes,
                 falsePositiveCases,
                 falseNegativeCases,
-                snapshot);
+                misses,
+                outcomes);
+    }
 
-        if (writeArtefacts) {
-            writeArtefacts(report, processed);
+    private static String describeMiss(CaseOutcome o) {
+        List<String> parts = new ArrayList<>();
+        if (!o.decisionMatches()) {
+            parts.add("decision %s, expected %s".formatted(o.actualDecision(), o.expectedDecision()));
         }
-        log.info("Evaluation complete: decision accuracy {}, routing accuracy {}, human review rate {}",
-                report.decisionAccuracy(), report.routeAccuracy(), report.humanReviewRate());
-        return report;
+        if (!o.routeMatches()) {
+            parts.add("route %s, expected %s".formatted(o.actualRoute(), o.expectedRoute()));
+        }
+        if (!o.fraudRiskMatches()) {
+            parts.add("fraud risk %s, expected %s".formatted(o.actualFraudRisk(), o.expectedFraudRisk()));
+        }
+        if (!o.citationsSatisfied()) {
+            parts.add("missing citations " + o.missingRequiredCitations());
+        }
+        if (!o.allCitationsResolve()) {
+            parts.add("unresolved citations");
+        }
+        if (!o.eligibleAmountMatches()) {
+            parts.add("eligible amount %s, expected %s".formatted(o.eligibleAmountEur(),
+                    o.expectedEligibleAmountEur()));
+        }
+        return o.claimId() + ": " + String.join("; ", parts);
     }
 
     private String describeConfiguration() {

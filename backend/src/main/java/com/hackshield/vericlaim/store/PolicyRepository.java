@@ -11,8 +11,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
@@ -34,7 +32,13 @@ public class PolicyRepository {
 
     @PostConstruct
     void load() {
-        Path path = Path.of(properties.getData().getRoot(), "synthetic-dataset", "policies.json");
+        // The held-out policies are read too, so the held-out claims resolve their contracts.
+        for (String dataset : List.of("synthetic-dataset", "holdout-dataset")) {
+            loadFrom(Path.of(properties.getData().getRoot(), dataset, "policies.json"));
+        }
+    }
+
+    private void loadFrom(Path path) {
         if (!Files.isReadable(path)) {
             log.warn("Policy book not found at {}; coverage checks will report an unknown contract.",
                     path.toAbsolutePath());
@@ -44,9 +48,8 @@ public class PolicyRepository {
             List<Policy> loaded = objectMapper.readValue(Files.readString(path),
                     new TypeReference<List<Policy>>() {
                     });
-            policies.putAll(loaded.stream()
-                    .collect(Collectors.toMap(Policy::policyId, Function.identity(), (a, b) -> a)));
-            log.info("Loaded {} policies from {}", policies.size(), path.toAbsolutePath());
+            loaded.forEach(policy -> policies.putIfAbsent(policy.policyId(), policy));
+            log.info("Loaded {} policies from {}", loaded.size(), path.toAbsolutePath());
         } catch (Exception e) {
             log.error("Could not read the policy book at {}: {}", path.toAbsolutePath(), e.toString());
         }

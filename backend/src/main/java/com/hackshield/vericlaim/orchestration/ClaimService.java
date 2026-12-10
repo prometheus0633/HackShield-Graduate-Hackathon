@@ -60,6 +60,13 @@ public class ClaimService {
                 .toList();
     }
 
+    /** Runs the held-out cases of data/holdout-dataset. */
+    public List<ProcessedClaim> runHoldoutCases() {
+        return syntheticCases.holdoutClaims().stream()
+                .map(claim -> submit(claim, syntheticCases.holdoutDir()))
+                .toList();
+    }
+
     public ProcessedClaim runSampleClaim() {
         ClaimSubmission submission = syntheticCases.sampleClaim()
                 .orElseThrow(() -> new NoSuchElementException(

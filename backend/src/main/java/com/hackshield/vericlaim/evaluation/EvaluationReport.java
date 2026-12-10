@@ -5,7 +5,10 @@ import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Map;
 
-/** The complete experimental result, written to results/evaluation-report.json. */
+/**
+ * The complete experimental result, written to results/evaluation-report.json. The top-level
+ * figures are the development set (the four supplied cases); {@code holdout} scores the held-out set.
+ */
 public record EvaluationReport(
         OffsetDateTime runAt,
         String configuration,
@@ -32,5 +35,6 @@ public record EvaluationReport(
         List<CaseOutcome> cases,
         List<String> falsePositives,
         List<String> falseNegatives,
-        MetricsSnapshot operationalMetrics) {
+        MetricsSnapshot operationalMetrics,
+        DatasetScore holdout) {
 }
