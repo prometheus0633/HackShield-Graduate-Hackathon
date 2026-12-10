@@ -27,12 +27,13 @@ class PortalEndpointsTest {
     private MockMvc mockMvc;
 
     @Test
-    @DisplayName("The catalog lists the four policies, the four cases with expectations, and the demo files")
+    @DisplayName("The catalog lists the seven policies (four supplied, three held-out), the four cases and the demo files")
     void catalogExposesReferenceData() throws Exception {
         mockMvc.perform(get("/api/catalog/policies"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$", hasSize(4)))
-                .andExpect(jsonPath("$[*].policy_id", hasItem("POL-SYN-AUTO-003")));
+                .andExpect(jsonPath("$", hasSize(7)))
+                .andExpect(jsonPath("$[*].policy_id", hasItem("POL-SYN-AUTO-003")))
+                .andExpect(jsonPath("$[*].policy_id", hasItem("POL-HOLD-001")));
 
         mockMvc.perform(get("/api/catalog/cases"))
                 .andExpect(status().isOk())

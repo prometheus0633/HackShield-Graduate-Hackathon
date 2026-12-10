@@ -42,10 +42,12 @@ public class EvaluationService {
     private final MetricsService metrics;
     private final VeriClaimProperties properties;
     private final ObjectMapper objectMapper;
+    private final SensitivityAnalysis sensitivity;
 
     public EvaluationService(ClaimService claimService, SyntheticCaseRepository syntheticCases,
                              MetricsService metrics, VeriClaimProperties properties,
-                             ObjectMapper objectMapper) {
+                             ObjectMapper objectMapper, SensitivityAnalysis sensitivity) {
+        this.sensitivity = sensitivity;
         this.claimService = claimService;
         this.syntheticCases = syntheticCases;
         this.metrics = metrics;
@@ -107,7 +109,8 @@ public class EvaluationService {
                 development.falsePositives(),
                 development.falseNegatives(),
                 snapshot,
-                holdout);
+                holdout,
+                sensitivity.run());
 
         if (writeArtefacts) {
             List<ProcessedClaim> all = new ArrayList<>(processed);
@@ -293,7 +296,7 @@ public class EvaluationService {
 
     private String describeConfiguration() {
         return ("fraud.base-rate=%s, fraud.medium=%s, fraud.high=%s, amount-tolerance=%s, "
-                + "min-automatic-confidence=%s, damage-analyzer=%s, llm=%s")
+                + "min-automatic-confidence=%s, damage-analyzer=%s, llm=%s, weights=%s")
                 .formatted(
                         properties.getFraud().getBaseRate(),
                         properties.getFraud().getMediumThreshold(),
@@ -302,7 +305,8 @@ public class EvaluationService {
                         properties.getDecision().getMinAutomaticConfidence(),
                         properties.getAi().getDamageAnalyzerUrl().isBlank()
                                 ? "svg-geometry (local)" : properties.getAi().getDamageAnalyzerUrl(),
-                        properties.getAi().getLlmUrl().isBlank() ? "disabled" : "enabled");
+                        properties.getAi().getLlmUrl().isBlank() ? "disabled" : "enabled",
+                        properties.getFraud().getWeights());
     }
 
     /** Writes the artefacts RESULTS_EXPECTATIONS.md asks each team to publish. */

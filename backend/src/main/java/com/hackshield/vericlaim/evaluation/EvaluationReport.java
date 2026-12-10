@@ -36,5 +36,6 @@ public record EvaluationReport(
         List<String> falsePositives,
         List<String> falseNegatives,
         MetricsSnapshot operationalMetrics,
-        DatasetScore holdout) {
+        DatasetScore holdout,
+        SensitivityAnalysis.Result sensitivity) {
 }
