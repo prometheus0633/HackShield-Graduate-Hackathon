@@ -25,3 +25,6 @@ frontend/*.tsbuildinfo
 
 # Claim journal written by the backend at runtime
 backend/var/
+
+# run-all.sh output
+logs/

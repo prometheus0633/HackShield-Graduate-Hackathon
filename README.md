@@ -13,6 +13,29 @@ applies, an explainable fraud score, and a step-by-step trace of how it got ther
 
 ## 1. Quick start
 
+### Everything at once (backend, portal, AI service, vision model)
+
+```bash
+./run-all.sh
+```
+
+One command on Linux, WSL or macOS. It creates the AI service's Python environment on the first
+run, starts Ollama and the vision model if they are installed (otherwise it says so and carries on
+without them), starts the AI service, then starts the backend already connected to it, and prints
+the portal address and the reviewer token. Ctrl+C stops everything it started. Logs go to `logs/`.
+
+| Option | Effect |
+| --- | --- |
+| `./run-all.sh --no-vision` | AI service without the vision model |
+| `./run-all.sh --no-ai` | Backend alone, AI off: the configuration all reported figures come from |
+| `AI_PORT=9090 BACKEND_PORT=8081 ./run-all.sh` | Other ports |
+| `VERICLAIM_REVIEWER_TOKEN=... ./run-all.sh` | Your own reviewer token (default `demo-token-123`) |
+
+Needs JDK 21 and Maven 3.9+, plus Python 3.12+ for the AI service. The vision model also needs
+Ollama and `ollama pull qwen3-vl:2b-instruct-q4_K_M` (~1.9 GB, see `ai-service/LOCAL_MODELS.md`).
+
+### Backend only
+
 Requirements: **JDK 21** and **Maven 3.9+**. Nothing else — no database, no API key, no network.
 
 ```bash
