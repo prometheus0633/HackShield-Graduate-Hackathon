@@ -172,6 +172,8 @@ class ApiSmokeTest {
         mockMvc.perform(post("/api/metrics/reset")).andExpect(status().isUnauthorized());
         mockMvc.perform(post("/api/evaluation/run").param("write_artefacts", "true"))
                 .andExpect(status().isUnauthorized());
+        // Omitting the parameter means "write" in the controller, so it must need the token too.
+        mockMvc.perform(post("/api/evaluation/run")).andExpect(status().isUnauthorized());
 
         mockMvc.perform(get("/api/review/queue")).andExpect(status().isOk());
         mockMvc.perform(get("/api/claims/CLM-SYN-003")).andExpect(status().isOk());

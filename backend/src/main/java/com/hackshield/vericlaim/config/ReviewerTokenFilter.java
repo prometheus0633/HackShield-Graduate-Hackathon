@@ -57,8 +57,9 @@ public class ReviewerTokenFilter extends OncePerRequestFilter {
         if (path.startsWith("/api/review/") || path.equals("/api/metrics/reset")) {
             return true;
         }
+        // The controller writes artefacts unless told not to, so only an explicit "false" is open.
         return path.equals("/api/evaluation/run")
-                && "true".equalsIgnoreCase(request.getParameter("write_artefacts"));
+                && !"false".equalsIgnoreCase(request.getParameter("write_artefacts"));
     }
 
     @Override
